@@ -1,0 +1,64 @@
+@font-face {
+  font-family: "yaghot";
+  src: url(../../../Font/B\ Yagut_0.ttf);
+}
+*{
+  font-family: "yaghot";
+ 
+  font-style:oblique;
+}
+.bi {
+  display: inline-block;
+  width: 20px;
+  height: 70px;
+}
+
+/*
+ * Sidebar
+ */
+
+@media (min-width: 768px) {
+  .sidebar .offcanvas-lg {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 48px;
+  }
+  .navbar-search {
+    display: block;
+  }
+}
+
+.sidebar .nav-link {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.sidebar .nav-link {
+  color: #0f4187;
+}
+.sidebar .nav-link:hover {
+  background-color: #5e99eb;
+}
+
+.sidebar-heading {
+  font-size: .75rem;
+}
+
+/*
+ * Navbar
+ */
+
+.navbar-brand {
+  padding-top: .75rem;
+  padding-bottom: .75rem;
+  background-color: rgba(0, 0, 0, .25);
+  box-shadow: inset 1px 0 0 rgba(0, 0, 0, .25);
+}
+
+.navbar .form-control {
+  padding: .75rem 1rem;
+}
+
+.offcanvas-md{
+  height: 650px;
+}
