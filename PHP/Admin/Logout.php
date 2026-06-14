@@ -14,10 +14,18 @@ if(isset($_SESSION['Adminlogin'])){
     unset($_SESSION['Adminlogin']);
     echo  "<script> Swal.fire({title: 'Log out Successful!', icon: 'success', draggable: true}).then(function(){
     window.location.href='../../index.php';}); </script>";
-   
+  
 }else{
 echo "<script>window.location.href='../../index.php';</script>";
-}?>
+}if(isset($_SESSION['login'])){
+    unset($_SESSION['login']);
+     echo  "<script> Swal.fire({title: 'Log out Successful!', icon: 'success', draggable: true}).then(function(){
+    window.location.href='../../index.php';}); </script>";
+}else{
+echo "<script>window.location.href='../../index.php';</script>";
+
+}
+?>
 </body>
 </html>
 
