@@ -2,251 +2,417 @@
 session_start();
 if(isset($_SESSION['Adminlogin'])){
     header('location:AdminPanel.php');
-}else{
-
-define("ADMIN_USERNAME","ADMIN");
-define("ADMIN_PASSWORD","ADMINPASS");
-$Errors=[];
-$Username="";
-$Password="";
-if(isset($_GET['submit'])){
-    $Username=$_GET['useremail1'];
-    $Password=$_GET['pass1'];
+    exit();
 }
+
+define("ADMIN_USERNAME", "ADMIN");
+define("ADMIN_PASSWORD", "ADMINPASS");
+$Errors = [];
+$Username = "";
+$Password = "";
+
+if(isset($_GET['submit'])){
+    $Username = $_GET['useremail1'];
+    $Password = $_GET['pass1'];
+}
+
 if(empty($Username)){
-    array_push($Errors,"cant be empty user");
+    array_push($Errors, "نام کاربری نمی‌تواند خالی باشد");
 }
 if(empty($Password)){
-    array_push($Errors,"cant be empty pass");
+    array_push($Errors, "رمز عبور نمی‌تواند خالی باشد");
 }
 
-if(count($Errors)===0){
-    if(ADMIN_USERNAME==$Username and ADMIN_PASSWORD==$Password){
-        $_SESSION['Adminlogin']='';
+if(count($Errors) === 0){
+    if(ADMIN_USERNAME == $Username and ADMIN_PASSWORD == $Password){
+        $_SESSION['Adminlogin'] = '';
         header('location:AdminPanel.php');
-
+        exit();
     }else{
-        array_push($Errors," Admin username and password is not true ");
+        array_push($Errors, "نام کاربری یا رمز عبور اشتباه است");
     }
 }
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../../CSS/bootstrap.min.css">
-    <link rel="stylesheet" href="../../CSS/style.css">
-    <meta name="theme-color" content="#712cf9" />
-    <title> فرم ورود مدیر </title>
-</head>
+    <title>ورود مدیر | کتابسرا</title>
 
-<body>
+    <!-- فونت‌ها -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+
     <style>
-        .bd-placeholder-img {
-            font-size: 1.125rem;
-            text-anchor: middle;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            user-select: none;
+        @font-face {
+            font-family: "yaghoot";
+            src: url(../../Font/B\ Yagut_0.ttf);
+        }
+        * {
+            font-family: "yaghoot", "Segoe UI", Tahoma, "Vazirmatn", sans-serif;
         }
 
-        @media (min-width: 768px) {
-            .bd-placeholder-img-lg {
-                font-size: 3.5rem;
+        /* ===== استایل صفحه لاگین مدیر ===== */
+        .auth-page {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #F5F0E8;
+        }
+
+        .auth-visual {
+            background: #1A1410;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-visual::before {
+            content: '"';
+            position: absolute;
+            right: -20px;
+            top: 40%;
+            font-family: 'Playfair Display', serif;
+            font-size: 320px;
+            color: rgba(184, 147, 106, 0.06);
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        .auth-visual .logo-big {
+            font-family: 'Playfair Display', serif;
+            font-size: 56px;
+            color: #fff;
+            line-height: 1.2;
+            text-align: center;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-visual .logo-big span {
+            color: #B8936A;
+        }
+
+        .auth-visual .logo-big small {
+            display: block;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.45);
+            font-family: "yaghoot", "Segoe UI", Tahoma, sans-serif;
+            margin-top: 8px;
+        }
+
+        .auth-visual .admin-badge {
+            display: inline-block;
+            background: rgba(184, 147, 106, 0.15);
+            border: 1px solid rgba(184, 147, 106, 0.35);
+            color: #D4AD87;
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding: 6px 20px;
+            border-radius: 100px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-visual .shield-icon {
+            font-size: 72px;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-visual p {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.35);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            max-width: 400px;
+            line-height: 1.8;
+        }
+
+        .auth-form-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 4rem;
+            background: #F5F0E8;
+        }
+
+        .auth-form {
+            width: 100%;
+            max-width: 400px;
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid rgba(184, 147, 106, 0.25);
+            padding: 2.5rem;
+            box-shadow: 0 8px 40px rgba(26, 20, 16, 0.12);
+        }
+
+        .auth-form h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: #1A1410;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+
+        .auth-form h2 span {
+            color: #B8936A;
+        }
+
+        .auth-form .sub {
+            font-size: 14px;
+            color: #7A6E65;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .auth-form .admin-tag {
+            display: inline-block;
+            background: #F0E4D0;
+            color: #8B4A2F;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 100px;
+            margin-bottom: 16px;
+            text-align: center;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .auth-form .fields {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #3D3530;
+        }
+
+        .form-group input {
+            width: 100%;
+            border: 1px solid rgba(184, 147, 106, 0.45);
+            border-radius: 8px;
+            padding: 11px 14px;
+            font-size: 14px;
+            background: #fff;
+            color: #1A1410;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus {
+            border-color: #B8936A;
+            box-shadow: 0 0 0 3px rgba(184, 147, 106, 0.15);
+        }
+
+        .form-group input::placeholder {
+            color: #A89E96;
+        }
+
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            margin: 0.5rem 0 1.5rem;
+        }
+
+        .check-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #B8936A;
+            cursor: pointer;
+        }
+
+        .check-row label {
+            font-size: 14px;
+            color: #3D3530;
+            cursor: pointer;
+        }
+
+        .auth-form .btn-primary {
+            width: 100%;
+            padding: 13px;
+            font-size: 15px;
+            background: #B8936A;
+            color: #1A1410;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            font-family: inherit;
+        }
+
+        .auth-form .btn-primary:hover {
+            background: #D4AD87;
+            transform: translateY(-1px);
+        }
+
+        .auth-form .footer-note {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 13px;
+            color: #7A6E65;
+        }
+
+        .auth-form .footer-note a {
+            color: #B8936A;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .auth-form .footer-note a:hover {
+            text-decoration: underline;
+        }
+
+        .error-box {
+            background: rgba(139, 74, 47, 0.1);
+            border: 1px solid rgba(139, 74, 47, 0.25);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 1.5rem;
+            color: #8B4A2F;
+            font-size: 14px;
+        }
+
+        .error-box ul {
+            margin: 0;
+            padding-right: 1.5rem;
+        }
+
+        .error-box li {
+            margin-bottom: 4px;
+        }
+
+        /* ===== ریسپانسیو ===== */
+        @media (max-width: 768px) {
+            .auth-page {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-visual {
+                display: none;
+            }
+
+            .auth-form-wrap {
+                padding: 2rem 1.5rem;
+                min-height: 100vh;
+            }
+
+            .auth-form {
+                padding: 1.5rem;
+            }
+
+            .auth-form h2 {
+                font-size: 22px;
             }
         }
 
-        .b-example-divider {
-            width: 100%;
-            height: 3rem;
-            background-color: #0000001a;
-            border: solid rgba(0, 0, 0, 0.15);
-            border-width: 1px 0;
-            box-shadow:
-                inset 0 0.5em 1.5em #0000001a,
-                inset 0 0.125em 0.5em #00000026;
-        }
+        @media (max-width: 480px) {
+            .auth-form-wrap {
+                padding: 1rem;
+            }
 
-        .b-example-vr {
-            flex-shrink: 0;
-            width: 1.5rem;
-            height: 100vh;
-        }
+            .auth-form {
+                padding: 1.25rem;
+                border-radius: 12px;
+            }
 
-        .bi {
-            vertical-align: -0.125em;
-            fill: currentColor;
-        }
+            .auth-form h2 {
+                font-size: 20px;
+            }
 
-        .nav-scroller {
-            position: relative;
-            z-index: 2;
-            height: 2.75rem;
-            overflow-y: hidden;
-        }
-
-        .nav-scroller .nav {
-            display: flex;
-            flex-wrap: nowrap;
-            padding-bottom: 1rem;
-            margin-top: -1px;
-            overflow-x: auto;
-            text-align: center;
-            white-space: nowrap;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .btn-bd-primary {
-            --bd-violet-bg: #712cf9;
-            --bd-violet-rgb: 112.520718, 44.062154, 249.437846;
-            --bs-btn-font-weight: 600;
-            --bs-btn-color: var(--bs-white);
-            --bs-btn-bg: var(--bd-violet-bg);
-            --bs-btn-border-color: var(--bd-violet-bg);
-            --bs-btn-hover-color: var(--bs-white);
-            --bs-btn-hover-bg: #6528e0;
-            --bs-btn-hover-border-color: #6528e0;
-            --bs-btn-focus-shadow-rgb: var(--bd-violet-rgb);
-            --bs-btn-active-color: var(--bs-btn-hover-color);
-            --bs-btn-active-bg: #5a23c8;
-            --bs-btn-active-border-color: #5a23c8;
-        }
-
-        .bd-mode-toggle {
-            z-index: 1500;
-        }
-
-        .bd-mode-toggle .bi {
-            width: 1em;
-            height: 1em;
-        }
-
-        .bd-mode-toggle .dropdown-menu .active .bi {
-            display: block !important;
+            .auth-form .sub {
+                font-size: 13px;
+            }
         }
     </style>
-    </head>
+</head>
+<body>
 
-    <body class="d-flex align-items-center py-4 bg-body-tertiary">
-        <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
-            <symbol id="check2" viewBox="0 0 16 16">
-                <path
-                    d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"></path>
-            </symbol>
-            <symbol id="circle-half" viewBox="0 0 16 16">
-                <path
-                    d="M8 15A7 7 0 1 0 8 1v14zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16z"></path>
-            </symbol>
-            <symbol id="moon-stars-fill" viewBox="0 0 16 16">
-                <path
-                    d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278z"></path>
-                <path
-                    d="M10.794 3.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387a1.734 1.734 0 0 0-1.097 1.097l-.387 1.162a.217.217 0 0 1-.412 0l-.387-1.162A1.734 1.734 0 0 0 9.31 6.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387a1.734 1.734 0 0 0 1.097-1.097l.387-1.162zM13.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.156 1.156 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.156 1.156 0 0 0-.732-.732l-.774-.258a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732L13.863.1z"></path>
-            </symbol>
-            <symbol id="sun-fill" viewBox="0 0 16 16">
-                <path
-                    d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8zm10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0zm-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0zm9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707zM4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708z"></path>
-            </symbol>
-        </svg>
-        <div
-            class="dropdown position-fixed bottom-0 end-0 mb-3 me-3 bd-mode-toggle">
-            <button
-                class="btn btn-bd-primary py-2 dropdown-toggle d-flex align-items-center"
-                id="bd-theme"
-                type="button"
-                aria-expanded="false"
-                data-bs-toggle="dropdown"
-                aria-label="Toggle theme (auto)">
-                <svg class="bi my-1 theme-icon-active" aria-hidden="true">
-                    <use href="#circle-half"></use>
-                </svg>
-                <span class="visually-hidden" id="bd-theme-text">Toggle theme</span>
-            </button>
-            <ul
-                class="dropdown-menu dropdown-menu-end shadow"
-                aria-labelledby="bd-theme-text">
-                <li>
-                    <button
-                        type="button"
-                        class="dropdown-item d-flex align-items-center"
-                        data-bs-theme-value="light"
-                        aria-pressed="false">
-                        <svg class="bi me-2 opacity-50" aria-hidden="true">
-                            <use href="#sun-fill"></use>
-                        </svg>
-                        Light
-                        <svg class="bi ms-auto d-none" aria-hidden="true">
-                            <use href="#check2"></use>
-                        </svg>
-                    </button>
-                </li>
-                <li>
-                    <button
-                        type="button"
-                        class="dropdown-item d-flex align-items-center"
-                        data-bs-theme-value="dark"
-                        aria-pressed="false">
-                        <svg class="bi me-2 opacity-50" aria-hidden="true">
-                            <use href="#moon-stars-fill"></use>
-                        </svg>
-                        Dark
-                        <svg class="bi ms-auto d-none" aria-hidden="true">
-                            <use href="#check2"></use>
-                        </svg>
-                    </button>
-                </li>
-                <li>
-                    <button
-                        type="button"
-                        class="dropdown-item d-flex align-items-center active"
-                        data-bs-theme-value="auto"
-                        aria-pressed="true">
-                        <svg class="bi me-2 opacity-50" aria-hidden="true">
-                            <use href="#circle-half"></use>
-                        </svg>
-                        Auto
-                        <svg class="bi ms-auto d-none" aria-hidden="true">
-                            <use href="#check2"></use>
-                        </svg>
-                    </button>
-                </li>
-            </ul>
+<div class="auth-page">
+    <!-- ===== بخش تصویری سمت راست ===== -->
+    <div class="auth-visual">
+        <div class="shield-icon">🛡️</div>
+        <div class="admin-badge">✦ پنل مدیریت</div>
+        <div class="logo-big">
+            کتاب<span>سرا</span>
+            <small>مدیریت فروشگاه</small>
         </div>
-        <main class="form-signin w-100 m-auto">
-            <form method="get">
-                <h1 class="h3 mb-3 fw-normal"> لطفا فرم زیر را تکمیل کنید </h1>
-                <?php 
-                if(count($Errors)>=1){
-                    foreach($Errors as $error){ ?>
-                 <div class="alert alert-danger" style="text-align:left;" role="alert">
-                        <?php echo $error; ?>
-                    </div>
-                    <?php } }?>
-                    
+        <p>ورود به پنل مدیریت کتابسرا. لطفاً اطلاعات خود را وارد کنید.</p>
+    </div>
 
-                <div class="form-floating">
-                    <input type="text" class="form-control"  name='useremail1' id="floatingInput" placeholder="name@example.com" />
-                    <label for="floatingInput"> ادرس ایمیل </label>
+    <!-- ===== بخش فرم سمت چپ ===== -->
+    <div class="auth-form-wrap">
+        <div class="auth-form">
+            <div class="admin-tag">🔐 ورود مدیر</div>
+            <h2>ورود به <span>مدیریت</span></h2>
+            <p class="sub">برای دسترسی به پنل مدیریت وارد شوید</p>
+
+            <?php if(count($Errors) >= 1){ ?>
+            <div class="error-box">
+                <ul>
+                    <?php foreach($Errors as $error){ ?>
+                        <li><?php echo $error; ?></li>
+                    <?php } ?>
+                </ul>
+            </div>
+            <?php } ?>
+
+            <form method="get" autocomplete="off">
+                <div class="fields">
+                    <div class="form-group">
+                        <label for="floatingInput">نام کاربری</label>
+                        <input type="text" name="useremail1" id="floatingInput" placeholder="نام کاربری خود را وارد کنید..." value="<?php echo isset($_GET['useremail1']) ? htmlspecialchars($_GET['useremail1']) : ''; ?>" />
+                    </div>
+                    <div class="form-group">
+                        <label for="floatingPassword">رمز عبور</label>
+                        <input type="password" name="pass1" id="floatingPassword" placeholder="رمز عبور خود را وارد کنید..." />
+                    </div>
                 </div>
-                <div class="form-floating">
-                    <input type="password" name='pass1' class="form-control" id="floatingPassword" placeholder="Password" />
-                    <label for="floatingPassword"> رمزعبور </label>
+
+                <div class="check-row">
+                    <input type="checkbox" id="checkDefault" />
+                    <label for="checkDefault">مرا به خاطر بسپار</label>
                 </div>
-                <div class="form-check text-start my-3">
-                    <input class="form-check-input" type="checkbox" value="remember-me" id="checkDefault" />
-                    <label class="form-check-label" for="checkDefault">Remember me </label>
+
+                <button class="btn-primary" type="submit" name="submit">ورود به پنل مدیریت</button>
+
+                <div class="footer-note">
+                    <a href="../../index.php">بازگشت به فروشگاه</a>
                 </div>
-                <button class="btn btn-primary w-100 py-2" type="submit" name='submit'> ورود</button>
-                <p class="mt-5 mb-3 text-body-secondary">&copy; 2026 فروشگاه</p>
             </form>
-        </main>
-        <script src="../../JS/bootstrap.bundle.min.js" class="astro-vvvwv3sm"></script>
-        <script src="../../JS/color-modes.js"></script>
-    </body>
-</html>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>
-<?php }?>

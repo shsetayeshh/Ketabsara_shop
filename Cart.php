@@ -2,568 +2,695 @@
 require_once 'server.php';
 if (isset($_SESSION['login'])) {
   $UserID = $_SESSION['login'];
-  $selectcart = mysqli_query($connection, "SELECT  `UserID`, `ProductID`, `PaymentStatus` FROM `tblcart`  WHERE `UserID`='$UserID' AND  `PaymentStatus`=0 ");
-  $select = mysqli_query($connection, "SELECT  `ProductTitle`,`PriceProduct` FROM `tblproducts`");
-
+  $selectcart = mysqli_query($connection, "SELECT `UserID`, `ProductID`, `PaymentStatus` FROM `tblcart` WHERE `UserID`='$UserID' AND `PaymentStatus`=0");
+  $select = mysqli_query($connection, "SELECT `ProductTitle`, `PriceProduct` FROM `tblproducts`");
 ?>
-  <!doctype html>
-  <html lang="en" data-bs-theme="auto">
 
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="" />
-    <meta name="author" content="Mark Otto, Jacob Thornton, and Bootstrap contributors" />
-    <meta name="generator" content="Astro v5.13.2" />
-    <title style="text-align: center;"> سبد خرید </title>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>سبد خرید | کتابسرا</title>
 
+  <!-- فونت‌ها -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
 
-    <link href="CSS/bootstrap.min.css" rel="stylesheet" />
-    <link href="css/style.css" rel="stylesheet" />
-    <link href="CSS/header.css" rel="stylesheet" />
-    <link href="CSS/navbars.css" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: "yaghoot";
+      src: url(../Font/B\ Yagut_0.ttf);
+    }
+    * {
+      font-family: "yaghoot", "Segoe UI", Tahoma, "Vazirmatn", sans-serif;
+    }
 
+    /* ===== حذف کامل هدر قدیمی ===== */
+    header .px-3,
+    header .py-2,
+    header .text-bg-dark,
+    header .border-bottom,
+    header .container,
+    header .d-flex,
+    header .flex-wrap,
+    header .align-items-center,
+    header .justify-content-center,
+    header .justify-content-lg-start,
+    header .my-2,
+    header .my-lg-0,
+    header .me-lg-auto,
+    header .text-white,
+    header .text-decoration-none,
+    header .nav,
+    header .col-12,
+    header .col-lg-auto,
+    header .my-justify-content-center,
+    header .my-md-0,
+    header .text-small,
+    header .nav-link,
+    header .dropdown,
+    header .dropdown-toggle,
+    header .dropdown-menu,
+    header .dropdown-item,
+    header .bi,
+    header .d-block,
+    header .mx-auto,
+    header .mb-1,
+    header .form-control,
+    header .btn,
+    header .btn-outline-primary,
+    header .btn-outline-secondary,
+    header .btn-group {
+      display: none !important;
+    }
 
-    <style>
-      .bd-placeholder-img {
-        font-size: 1.125rem;
-        text-anchor: middle;
-        -webkit-user-select: none;
-        -moz-user-select: none;
-        user-select: none;
+    /* ===== هدر جدید ===== */
+    header {
+      background: #1A1410 !important;
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 100 !important;
+      border-bottom: 1px solid rgba(184, 147, 106, 0.3) !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
+      height: 68px !important;
+      display: block !important;
+    }
+
+    .header-inner {
+      max-width: 1280px !important;
+      margin: 0 auto !important;
+      padding: 0 2rem !important;
+      height: 68px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 2rem !important;
+      background: #1A1410 !important;
+      direction: rtl !important;
+    }
+
+    .logo {
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      text-decoration: none !important;
+      flex-shrink: 0 !important;
+    }
+
+    .logo-mark {
+      width: 36px !important;
+      height: 36px !important;
+      background: #B8936A !important;
+      border-radius: 4px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-family: "Playfair Display", serif !important;
+      font-size: 18px !important;
+      color: #1A1410 !important;
+      font-weight: 700 !important;
+    }
+
+    .logo-text {
+      font-size: 20px !important;
+      font-weight: 700 !important;
+      color: #fff !important;
+      letter-spacing: 0.5px !important;
+    }
+
+    .logo-sub {
+      font-size: 11px !important;
+      color: #B8936A !important;
+      letter-spacing: 2px !important;
+      text-transform: uppercase !important;
+      display: block !important;
+      line-height: 1 !important;
+    }
+
+    .search-bar {
+      flex: 1 !important;
+      max-width: 480px !important;
+      position: relative !important;
+    }
+
+    .search-bar input {
+      width: 100% !important;
+      background: rgba(255, 255, 255, 0.07) !important;
+      border: 1px solid rgba(184, 147, 106, 0.3) !important;
+      border-radius: 8px !important;
+      padding: 9px 44px 9px 16px !important;
+      color: #fff !important;
+      font-size: 14px !important;
+      outline: none !important;
+    }
+
+    .search-bar input::placeholder {
+      color: rgba(255, 255, 255, 0.35) !important;
+    }
+
+    .search-bar input:focus {
+      border-color: #B8936A !important;
+      background: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .search-icon {
+      position: absolute !important;
+      left: 14px !important;
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+      color: #B8936A !important;
+      font-size: 16px !important;
+      pointer-events: none !important;
+    }
+
+    nav {
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+    }
+
+    .nav-item {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 3px !important;
+      padding: 8px 12px !important;
+      color: rgba(255, 255, 255, 0.65) !important;
+      text-decoration: none !important;
+      border-radius: 8px !important;
+      font-size: 11px !important;
+      transition: background 0.2s, color 0.2s !important;
+      cursor: pointer !important;
+      border: none !important;
+      background: none !important;
+      position: relative !important;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.07) !important;
+      color: #fff !important;
+    }
+
+    .nav-item svg {
+      width: 22px !important;
+      height: 22px !important;
+      stroke: currentColor !important;
+      fill: none !important;
+      stroke-width: 1.7 !important;
+    }
+
+    .cart-badge {
+      position: absolute !important;
+      top: 6px !important;
+      left: 10px !important;
+      background: #B8936A !important;
+      color: #1A1410 !important;
+      font-size: 10px !important;
+      font-weight: 700 !important;
+      width: 16px !important;
+      height: 16px !important;
+      border-radius: 50% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    /* ============================================================
+       استایل جدول سبد خرید - تم کتابسرا
+       ============================================================ */
+
+    /* ── صفحه سبد خرید ── */
+    .cart-page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 2rem 4rem;
+      min-height: 70vh;
+      background: #F5F0E8;
+    }
+
+    .cart-header-box {
+      background: #1A1410;
+      padding: 2rem 2rem;
+      border-radius: 16px 16px 0 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cart-header-box::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 60px,
+        rgba(184, 147, 106, 0.03) 60px,
+        rgba(184, 147, 106, 0.03) 61px
+      );
+    }
+
+    .cart-header-box h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: #fff;
+      margin: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cart-header-box h1 span {
+      color: #B8936A;
+    }
+
+    .cart-header-box p {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 15px;
+      margin: 6px 0 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cart-content-box {
+      background: #fff;
+      border: 1px solid rgba(184, 147, 106, 0.25);
+      border-top: none;
+      border-radius: 0 0 16px 16px;
+      padding: 2rem;
+      box-shadow: 0 8px 40px rgba(26, 20, 16, 0.12);
+    }
+
+    /* ── جدول ── */
+    .cart-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(184, 147, 106, 0.25);
+      margin-bottom: 1.5rem;
+      background: #fff;
+    }
+
+    .cart-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 600px;
+    }
+
+    .cart-table thead {
+      background: #F0E4D0;
+    }
+
+    .cart-table thead th {
+      padding: 14px 18px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 13px;
+      color: #1A1410;
+      white-space: nowrap;
+      border-bottom: 2px solid rgba(184, 147, 106, 0.25);
+    }
+
+    .cart-table tbody tr {
+      border-bottom: 1px solid rgba(184, 147, 106, 0.12);
+      transition: background 0.2s;
+    }
+
+    .cart-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .cart-table tbody tr:hover {
+      background: #F5F0E8;
+    }
+
+    .cart-table td {
+      padding: 14px 18px;
+      color: #3D3530;
+      vertical-align: middle;
+    }
+
+    .cart-product {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .cart-product .title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1A1410;
+    }
+
+    .cart-price {
+      font-weight: 700;
+      color: #8B4A2F;
+      font-size: 16px;
+    }
+
+    .cart-remove-btn {
+      background: none;
+      border: none;
+      color: #A89E96;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px 8px;
+      transition: color 0.2s;
+    }
+
+    .cart-remove-btn:hover {
+      color: #8B4A2F;
+    }
+
+    /* ── خلاصه سفارش ── */
+    .cart-summary {
+      background: #F5F0E8;
+      border: 1px solid rgba(184, 147, 106, 0.25);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .cart-summary .total-label {
+      font-size: 15px;
+      color: #3D3530;
+    }
+
+    .cart-summary .total-price {
+      font-size: 24px;
+      font-weight: 700;
+      color: #8B4A2F;
+    }
+
+    .cart-summary .total-price small {
+      font-size: 14px;
+      color: #7A6E65;
+    }
+
+    .cart-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-checkout {
+      background: #B8936A;
+      color: #1A1410;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      font-family: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-checkout:hover {
+      background: #D4AD87;
+      transform: translateY(-1px);
+    }
+
+    .btn-continue {
+      background: transparent;
+      color: #3D3530;
+      border: 1px solid rgba(184, 147, 106, 0.45);
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-continue:hover {
+      border-color: #B8936A;
+      color: #B8936A;
+    }
+
+    /* ── سبد خالی ── */
+    .empty-cart {
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+
+    .empty-cart .icon {
+      font-size: 80px;
+      display: block;
+      margin-bottom: 1rem;
+    }
+
+    .empty-cart h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: #1A1410;
+      margin-bottom: 8px;
+    }
+
+    .empty-cart p {
+      color: #7A6E65;
+      font-size: 15px;
+      margin-bottom: 1.5rem;
+    }
+
+    .empty-cart .btn-primary {
+      background: #B8936A;
+      color: #1A1410;
+      border: none;
+      padding: 13px 32px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      font-family: inherit;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .empty-cart .btn-primary:hover {
+      background: #D4AD87;
+      transform: translateY(-1px);
+    }
+
+    /* ── ریسپانسیو ── */
+    @media (max-width: 768px) {
+      .cart-page {
+        padding: 1rem 1rem 3rem;
       }
-
-      @media (min-width: 768px) {
-        .bd-placeholder-img-lg {
-          font-size: 3.5rem;
-        }
+      .cart-header-box {
+        padding: 1.5rem;
       }
-
-      .b-example-divider {
-        width: 100%;
-        height: 3rem;
-        background-color: #0000001a;
-        border: solid rgba(0, 0, 0, 0.15);
-        border-width: 1px 0;
-        box-shadow: inset 0 0.5em 1.5em #0000001a, inset 0 0.125em 0.5em #00000026;
+      .cart-header-box h1 {
+        font-size: 22px;
       }
-
-      .b-example-vr {
-        flex-shrink: 0;
-        width: 1.5rem;
-        height: 100vh;
+      .cart-content-box {
+        padding: 1rem;
       }
-
-      .bi {
-        vertical-align: -0.125em;
-        fill: currentColor;
+      .cart-table td,
+      .cart-table th {
+        padding: 10px 12px;
+        font-size: 13px;
       }
-
-      .nav-scroller {
-        position: relative;
-        z-index: 2;
-        height: 2.75rem;
-        overflow-y: hidden;
-      }
-
-      .nav-scroller .nav {
-        display: flex;
-        flex-wrap: nowrap;
-        padding-bottom: 1rem;
-        margin-top: -1px;
-        overflow-x: auto;
+      .cart-summary {
+        flex-direction: column;
+        align-items: stretch;
         text-align: center;
-        white-space: nowrap;
-        -webkit-overflow-scrolling: touch;
       }
-
-      .btn-bd-primary {
-        --bd-violet-bg: #712cf9;
-        --bd-violet-rgb: 112.520718, 44.062154, 249.437846;
-        --bs-btn-font-weight: 600;
-        --bs-btn-color: var(--bs-white);
-        --bs-btn-bg: var(--bd-violet-bg);
-        --bs-btn-border-color: var(--bd-violet-bg);
-        --bs-btn-hover-color: var(--bs-white);
-        --bs-btn-hover-bg: #6528e0;
-        --bs-btn-hover-border-color: #6528e0;
-        --bs-btn-focus-shadow-rgb: var(--bd-violet-rgb);
-        --bs-btn-active-color: var(--bs-btn-hover-color);
-        --bs-btn-active-bg: #5a23c8;
-        --bs-btn-active-border-color: #5a23c8;
+      .cart-actions {
+        flex-direction: column;
       }
-
-      .bd-mode-toggle {
-        z-index: 1500;
+      .btn-checkout,
+      .btn-continue {
+        width: 100%;
+        text-align: center;
       }
+    }
 
-      .bd-mode-toggle .bi {
-        width: 1em;
-        height: 1em;
+    @media (max-width: 480px) {
+      .cart-table td,
+      .cart-table th {
+        padding: 8px 10px;
+        font-size: 12px;
       }
-
-      .bd-mode-toggle .dropdown-menu .active .bi {
-        display: block !important;
+      .cart-product .title {
+        font-size: 13px;
       }
-
-      /* ... استایل‌های قبلی باقی میمونه ... */
-
-      /* ===== اضافه کن به آخر استایل ===== */
-      body {
-        background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%) !important;
+      .cart-summary .total-price {
+        font-size: 20px;
       }
-
-      .text-bg-dark {
-        background: #0a1628 !important;
-        border-bottom: 3px solid #26d0ce !important;
+      .empty-cart h2 {
+        font-size: 22px;
       }
+    }
+  </style>
+</head>
+<body>
 
-      .nav-link {
-        color: #e0f7fa !important;
-      }
-
-      .nav-link:hover {
-        color: #26d0ce !important;
-      }
-
-      .dropdown-menu {
-        background: #0a1628 !important;
-        border: 1px solid #26d0ce !important;
-      }
-
-      .dropdown-item:hover {
-        background: #26d0ce !important;
-        color: #0a1628 !important;
-      }
-
-      .card {
-        background: rgba(255, 255, 255, 0.95) !important;
-        border-radius: 20px !important;
-      }
-
-      .form-control {
-        border: 2px solid #26d0ce !important;
-        border-radius: 50px !important;
-      }
-
-      .btn-outline-primary {
-        border: 2px solid #1a2980 !important;
-        color: #1a2980 !important;
-      }
-
-      .btn-outline-primary:hover {
-        background: linear-gradient(45deg, #1a2980, #26d0ce) !important;
-        color: white !important;
-      }
-
-      /* ... استایل‌های قبلی که داری ... */
-
-      /* ===== استایل جدید برای نوار بالا (navbar) ===== */
-
-      /* نوار اصلی بالایی */
-      .text-bg-dark {
-        background: #0a1628 !important;
-        border-bottom: 3px solid #26d0ce !important;
-        box-shadow: 0 4px 15px rgba(172, 87, 87, 0.3) !important;
-      }
-
-      /* همه دیوهای داخل هدر */
-      header div[class*="text-bg-dark"],
-      header div[class*="bg-dark"],
-      .px-3.py-2.text-bg-dark,
-      .px-3.py-2.border-bottom {
-        background: #1a427fff !important;
-      }
-
-      /* رنگ لینک‌های داخل نوار */
-      .nav-link {
-        color: #e0f7fa !important;
-        transition: all 0.3s ease !important;
-      }
-
-      .nav-link:hover {
-        color: #26d0ce !important;
-        transform: translateY(-2px) !important;
-      }
-
-      /* دکمه منوی همبرگری (اگه داری) */
-      .navbar-toggler {
-        background-color: #26d0ce !important;
-      }
-
-      /* استایل منوی کشویی */
-      .dropdown-menu {
-        background: #0a1628 !important;
-        border: 1px solid #26d0ce !important;
-        border-radius: 15px !important;
-      }
-
-      .dropdown-item {
-        color: #e0f7fa !important;
-      }
-
-      .dropdown-item:hover {
-        background: #26d0ce !important;
-        color: #0a1628 !important;
-      }
-
-      /* ... استایل‌های قبلی ... */
-
-      /* ===== استایل جدید برای کارت‌های آلبوم ===== */
-
-      /* کارت‌ها با افکت شیشه‌ای (glassmorphism) */
-      /* کارت‌های شفاف با افکت شیشه‌ای */
-      .card {
-        background: rgba(255, 255, 255, 0.85) !important;
-        backdrop-filter: blur(8px) !important;
-        border: 1px solid rgba(255, 255, 255, 0.3) !important;
-      }
-
-      .card:hover {
-        transform: translateY(-10px) !important;
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2) !important;
-      }
-
-      /* عکس داخل کارت */
-      .card img {
-        height: 280px !important;
-        object-fit: cover !important;
-        transition: transform 0.5s ease !important;
-      }
-
-      .card:hover img {
-        transform: scale(1.05) !important;
-      }
-
-      /* متن توضیحات کارت */
-      .card-text {
-        color: #2c3e50 !important;
-        line-height: 1.7 !important;
-        font-size: 14px !important;
-        display: -webkit-box !important;
-        -webkit-line-clamp: 4 !important;
-        -webkit-box-orient: vertical !important;
-        overflow: hidden !important;
-      }
-
-      /* قیمت محصول */
-      .text-body-secondary {
-        color: #1a2980 !important;
-        font-weight: 700 !important;
-        font-size: 18px !important;
-        background: linear-gradient(135deg, #1a2980, #26d0ce) !important;
-        background-clip: text !important;
-        -webkit-background-clip: text !important;
-        -webkit-text-fill-color: transparent !important;
-      }
-
-      /* دکمه سبد خرید داخل کارت */
-      .btn-group .btn {
-        border-radius: 50px !important;
-        padding: 8px 20px !important;
-        font-weight: 600 !important;
-        transition: all 0.3s ease !important;
-      }
-
-      .btn-outline-primary {
-        border: 2px solid #1a2980 !important;
-        color: #1a2980 !important;
-        background: white !important;
-      }
-
-      .btn-outline-primary:hover {
-        background: linear-gradient(45deg, #1a2980, #26d0ce) !important;
-        border-color: transparent !important;
-        color: white !important;
-        transform: scale(1.05) !important;
-      }
-
-      .btn-outline-secondary {
-        border: 2px solid #26d0ce !important;
-        color: #1a2980 !important;
-        background: white !important;
-      }
-
-      .btn-outline-secondary:hover {
-        background: #26d0ce !important;
-        border-color: transparent !important;
-        color: #0a1628 !important;
-        transform: scale(1.05) !important;
-      }
-
-      /* عنوان "پرفروش ترین ها" */
-      .album h2,
-      .container>h2,
-      .container>div:first-child h2 {
-        color: #0a1628 !important;
-        font-size: 28px !important;
-        font-weight: 700 !important;
-        text-align: center !important;
-        margin-bottom: 30px !important;
-        position: relative !important;
-        display: inline-block !important;
-        width: auto !important;
-      }
-
-      .container>div:first-child {
-        text-align: center !important;
-      }
-
-      /* خط تزیینی زیر عنوان */
-      .container>div:first-child h2::after {
-        content: '' !important;
-        position: absolute !important;
-        bottom: -10px !important;
-        left: 50% !important;
-        transform: translateX(-50%) !important;
-        width: 60px !important;
-        height: 3px !important;
-        background: linear-gradient(90deg, #1a2980, #26d0ce) !important;
-        border-radius: 3px !important;
-      }
-
-      /* ردیف کارت‌ها */
-      .row {
-        margin-top: 20px !important;
-      }
-
-      /* انیمیشن ورود کارت‌ها */
-      @keyframes fadeInUp {
-        from {
-          opacity: 0;
-          transform: translateY(30px);
-        }
-
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      .col {
-        animation: fadeInUp 0.5s ease forwards !important;
-        opacity: 0;
-      }
-
-      .col:nth-child(1) {
-        animation-delay: 0.1s;
-      }
-
-      .col:nth-child(2) {
-        animation-delay: 0.2s;
-      }
-
-      .col:nth-child(3) {
-        animation-delay: 0.3s;
-      }
-
-      .col:nth-child(4) {
-        animation-delay: 0.4s;
-      }
-
-      .col:nth-child(5) {
-        animation-delay: 0.5s;
-      }
-
-      .col:nth-child(6) {
-        animation-delay: 0.6s;
-      }
-
-      /* ریسپانسیو برای موبایل */
-      @media (max-width: 768px) {
-        .card img {
-          height: 200px !important;
-        }
-
-        .card-text {
-          font-size: 12px !important;
-          -webkit-line-clamp: 3 !important;
-        }
-
-        .btn-group .btn {
-          padding: 5px 12px !important;
-          font-size: 12px !important;
-        }
-
-        .text-body-secondary {
-          font-size: 14px !important;
-        }
-      }
-    </style>
-  </head>
-
-  <body>
-    <header>
-      <div class="px-3 py-2 text-bg-dark border-bottom">
-        <div class="container">
-          <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start">
-            <a href="/" class="d-flex align-items-center my-2 my-lg-0 me-lg-auto text-white text-decoration-none"></a>
-            <ul class="nav col-12 col-lg-auto my-2 justify-content-center my-md-0 text-small">
-              <li>
-                <a href="PHP/Admin/Logout.php" class="nav-link text-white" style="color: #ff6b6b !important;">
-                  <svg class="bi d-block mx-auto mb-1" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
-                    <path fill-rule="evenodd" d="M6 12.5a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-8a.5.5 0 0 0-.5.5v2a.5.5 0 0 1-1 0v-2A1.5 1.5 0 0 1 6.5 2h8A1.5 1.5 0 0 1 16 3.5v9a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 5 12.5v-2a.5.5 0 0 1 1 0z" />
-                    <path fill-rule="evenodd" d="M.146 8.354a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L1.707 7.5H10.5a.5.5 0 0 1 0 1H1.707l2.147 2.146a.5.5 0 0 1-.708.708z" />
-                  </svg>
-                  خروج
-                </a>
-              </li>
-              <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle text-white" href="#" data-bs-toggle="dropdown" aria-expanded="false">
-                  <svg class="bi d-block mx-auto mb-1" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
-                    <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z" />
-                  </svg>
-                  دسته‌بندی
-                </a>
-                <ul class="dropdown-menu">
-                  <li><a class="dropdown-item" href="category/foreign.php">رمان خارجی</a></li>
-                  <li><a class="dropdown-item" href="category/Persian.php">رمان ایرانی</a></li>
-                  <li><a class="dropdown-item" href="category/Psychology.php">کتاب روانشناسی</a></li>
-                  <li><a class="dropdown-item" href="category/Teenager.php"> کتاب نوجوان</a></li>
-                  <li>
-                    <hr class="dropdown-divider">
-                  </li>
-                  <li><a class="dropdown-item" href="category/all.php">همه کتاب‌ها</a></li>
-                </ul>
-              </li>
-              <li>
-                <a href="Cart.php" class="nav-link text-white">
-                  <svg class="bi d-block mx-auto mb-1" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
-                    <path d="M0 2.5A.5.5 0 0 1 .5 2H2a.5.5 0 0 1 .485.379L2.89 4H14.5a.5.5 0 0 1 .485.621l-1.5 6A.5.5 0 0 1 13 11H4a.5.5 0 0 1-.485-.379L1.61 3H.5a.5.5 0 0 1-.5-.5M3.14 5l1.25 5h8.22l1.25-5zM5 13a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0m9-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0" />
-                  </svg>
-                  سبد خرید
-                </a>
-              </li>
-              <?php if (isset($_SESSION['login'])) { ?>
-                <li>
-                  <a href="PHP/User/UserPanel.php" class="nav-link text-white">
-                    <svg class="bi d-block mx-auto mb-1" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
-                      <path d="M8 2a.5.5 0 0 1 .5.5V4a.5.5 0 0 1-1 0V2.5A.5.5 0 0 1 8 2M3.732 3.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707M2 8a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 8m9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5m.754-4.246a.39.39 0 0 0-.527-.02L7.547 7.31A.91.91 0 1 0 8.85 8.569l3.434-4.297a.39.39 0 0 0-.029-.518z" />
-                      <path fill-rule="evenodd" d="M6.664 15.889A8 8 0 1 1 9.336.11a8 8 0 0 1-2.672 15.78zm-4.665-4.283A11.95 11.95 0 0 1 8 10c2.186 0 4.236.585 6.001 1.606a7 7 0 1 0-12.002 0" />
-                    </svg>
-                    پنل کاربری
-                  </a>
-                </li>
-              <?php } ?>
-
-              <li>
-                <a href="index.php" class="nav-link text-white">
-                  <svg class="bi d-block mx-auto mb-1" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
-                    <path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L8 2.207l6.646 6.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293z" />
-                    <path d="m8 3.293 4.712 4.712A4.5 4.5 0 0 0 8.758 15H3.5A1.5 1.5 0 0 1 2 13.5V9.293z" />
-                    <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m1.679-4.493-1.335 2.226a.75.75 0 0 1-1.174.144l-.774-.773a.5.5 0 0 1 .708-.707l.547.547 1.17-1.951a.5.5 0 1 1 .858.514" />
-                  </svg>
-                  خانه
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
+<!-- ===== HEADER ===== -->
+<header>
+  <div class="header-inner">
+    <a class="logo" href="index.php">
+      <div class="logo-mark">ک</div>
+      <div>
+        <span class="logo-text">کتابسرا</span>
+        <span class="logo-sub">بهترین کتاب‌ها برای شما</span>
       </div>
-      <div class="px-3 py-2 border-bottom mb-3">
-        <div class="container d-flex flex-wrap justify-content-center">
-          <form
-            class="col-12 col-lg-auto mb-2 mb-lg-0 me-lg-auto"
-            role="search">
-            <input type="search" class="form-control" placeholder="Search..." aria-label="Search" />
-          </form>
-        </div>
-      </div>
-    </header>
+    </a>
+    <div class="search-bar">
+      <form action="search.php" method="GET">
+        <input type="text" name="q" placeholder="جستجو در کتاب‌ها، نویسندگان..." />
+        <span class="search-icon">&#128269;</span>
+      </form>
+    </div>
+    <nav>
+      <a class="nav-item" href="index.php">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        خانه
+      </a>
+      <a class="nav-item" href="Cart.php" style="position:relative">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="cart-badge"><?php echo mysqli_num_rows($selectcart); ?></span>
+        سبد خرید
+      </a>
+      <a class="nav-item" href="PHP/User/UserPanel.php">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        پنل کاربری
+      </a>
+      <a class="nav-item" href="PHP/Admin/Login.php">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" ry="2"/><path d="M12 10l4 4-4 4"/><line x1="8" y1="14" x2="16" y2="14"/></svg>
+        ورود
+      </a>
+    </nav>
+  </div>
+</header>
+
+<!-- ===== محتوای سبد خرید ===== -->
+<div class="cart-page">
+  <div class="cart-header-box">
+    <h1>🛒 سبد <span>خرید</span></h1>
+    <p>کتاب‌هایی که انتخاب کرده‌اید را مرور کنید</p>
+  </div>
+
+  <div class="cart-content-box">
     <?php if (mysqli_num_rows($selectcart) > 0): ?>
-      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-        <h1 style="margin-top: 10px;text-align=right;direction:rtl;"> تعداد محصولات : <?php echo mysqli_num_rows($selectcart); ?> </h1>
-        <hr>
-        <table style="text-align: center;direction:rtl; " class="table table-hover">
-          <tr class="table-info">
-            <td>Product ID </td>
-            <td>Product Name </td>
-            <td>Product Price </td>
-            <td> Delete </td>
-          </tr>
-          <?php
-          $totalprice = 0;
-          $counter = 1;
-          while ($result = mysqli_fetch_assoc($selectcart)) {
-            $ProductID = $result['ProductID'];
-            $selectproduct = mysqli_query($connection, "SELECT  `ProductID`,`ProductTitle`,`PriceProduct` FROM `tblproducts`  WHERE `ProductID`=$ProductID");
-            $resultselectproduct = mysqli_fetch_assoc($selectproduct);
-            if ($resultselectproduct) {
-              $totalprice += $resultselectproduct['PriceProduct'];
-          ?>
-              <tr class="table-secondary"  ">
-                <td> <?php echo $counter++; ?> </td>
-                <td> <?php echo $resultselectproduct['ProductTitle']; ?> </td>
-                <td > <?php echo number_format($resultselectproduct['PriceProduct']); ?> </td>
+      
+      <!-- تعداد محصولات -->
+      <div style="margin-bottom: 1rem; font-size: 15px; color: #3D3530;">
+        تعداد محصولات : <?php echo mysqli_num_rows($selectcart); ?>
+      </div>
 
-                <td><a href="Delete.php?ProductID=<?php echo $result['ProductID']; ?>" onclick="return confirm('آیا از حذف این محصول اطمینان دارید؟')"> <svg style="color: red;" class="Delete" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
-                      <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5" />
-                    </svg> </a></td>
+      <!-- جدول -->
+      <div class="cart-table-wrap">
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>نام کتاب</th>
+              <th>قیمت</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php
+            $totalprice = 0;
+            $counter = 1;
+            while ($result = mysqli_fetch_assoc($selectcart)) {
+              $ProductID = $result['ProductID'];
+              $selectproduct = mysqli_query($connection, "SELECT `ProductID`, `ProductTitle`, `PriceProduct` FROM `tblproducts` WHERE `ProductID`=$ProductID");
+              $resultselectproduct = mysqli_fetch_assoc($selectproduct);
+              if ($resultselectproduct) {
+                $totalprice += $resultselectproduct['PriceProduct'];
+            ?>
+              <tr>
+                <td><?php echo $counter++; ?></td>
+                <td>
+                  <div class="cart-product">
+                    <span class="title"><?php echo $resultselectproduct['ProductTitle']; ?></span>
+                  </div>
+                </td>
+                <td class="cart-price"><?php echo number_format($resultselectproduct['PriceProduct']); ?> ت</td>
+                <td>
+                  <a href="Delete.php?ProductID=<?php echo $result['ProductID']; ?>" onclick="return confirm('آیا از حذف این محصول اطمینان دارید؟')">
+                    <button class="cart-remove-btn" title="حذف از سبد">✕</button>
+                  </a>
+                </td>
               </tr>
-          <?php } else {
-              echo "<tr><td colspan='4'>محصول یافت نشد</td></tr>";
+            <?php 
+              } else {
+                echo "<tr><td colspan='4'>محصول یافت نشد</td></tr>";
+              }
             }
-          }
-          ?>
-
+            ?>
+          </tbody>
         </table>
+      </div>
 
-
-        <table style="text-align: center;" class="table table-hover">
-          <tr class="table-info">
-            <td>Price Total </td>
-            <td>Payment </td>
-          </tr>
-          <tr>
-            <td style="font-size: 30px;"><?php echo number_format($totalprice); ?> </td>
-            <td>
-                <a href="#" class="nav-link" style="color: #4caf50 !important;">
-                  <svg class="bi d-block mx-auto mb-1" width="30" height="30" fill="currentColor" viewBox="0 0 16 16" style="color: #4caf50 !important;">
-                    <path d="M11 5.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5z" />
-                    <path d="M2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm13 2v5H1V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1m-1 9H2a1 1 0 0 1-1-1v-1h14v1a1 1 0 0 1-1 1" />
-                  </svg>
-                  پرداخت
-                </a>
-            </td>
-          </tr>
-        </table>
-      <?php else: ?>
-        <div class="alert  text-center" style="margin-top: 100px;">
-          <h2>🛒 سبد خرید شما خالی است!</h2>
-          <a href="index.php" class="btn btn-primary mt-3">مشاهده محصولات</a>
+      <!-- خلاصه سفارش -->
+      <div class="cart-summary">
+        <div>
+          <span class="total-label">جمع کل سبد خرید</span>
+          <div class="total-price"><?php echo number_format($totalprice); ?> <small>تومان</small></div>
         </div>
-      <?php endif; ?>
+        <div class="cart-actions">
+          <a href="index.php" class="btn-continue">&#8592; ادامه خرید</a>
+          <a href="#" class="btn-checkout">تکمیل سفارش &#8592;</a>
+        </div>
+      </div>
 
-      </main>
-      <script src="js/sweetalert2.all.min.js"></script>
-      <script>
-        function carterror() {
-          Swal.fire({
-            title: 'Sorry, You Have To Login First!',
-            icon: 'info',
-            draggable: true
-          });
-        }
-      </script>
-      <?php
-      if (isset($_SESSION['AddToCart'])) {
-        echo "<script>  Swal.fire({title: 'Product Added Successfuly!', icon: 'success', draggable: true})</script>";
-        unset($_SESSION['AddToCart']);
-      }
-      if (isset($_SESSION['NotAddToCart'])) {
-        echo "<script>  Swal.fire({title: 'Product has been in your cart already!', icon: 'info', draggable: true})</script>";
-        unset($_SESSION['NotAddToCart']);
-      }
-      if (isset($_SESSION['DeleteCart'])) {
-        echo "<script>  Swal.fire({title: 'Product Deleted Successfuly!', icon: 'info', draggable: true})</script>";
-        unset($_SESSION['DeleteCart']);
-      }
-      ?>
-      <script src="JS/bootstrap.bundle.min.js" class="astro-vvvwv3sm"></script>
-      <script src="JS/color-modes.js"></script>
-  </body>
+    <?php else: ?>
+      <!-- سبد خالی -->
+      <div class="empty-cart">
+        <span class="icon">📚</span>
+        <h2>سبد خرید شما خالی است!</h2>
+        <p>هنوز کتابی به سبد خرید خود اضافه نکرده‌اید.</p>
+        <a href="index.php" class="btn-primary">مشاهده کتاب‌ها</a>
+      </div>
+    <?php endif; ?>
+  </div>
+</div>
 
-  </html>
+<script src="js/sweetalert2.all.min.js"></script>
+<script>
+  function carterror() {
+    Swal.fire({
+      title: 'ابتدا وارد شوید!',
+      icon: 'info',
+      draggable: true
+    });
+  }
+</script>
 
+<?php
+if (isset($_SESSION['AddToCart'])) {
+  echo "<script>Swal.fire({title: 'Product Added Successfully!', icon: 'success', draggable: true})</script>";
+  unset($_SESSION['AddToCart']);
+}
+if (isset($_SESSION['NotAddToCart'])) {
+  echo "<script>Swal.fire({title: 'Product has been in your cart already!', icon: 'info', draggable: true})</script>";
+  unset($_SESSION['NotAddToCart']);
+}
+if (isset($_SESSION['DeleteCart'])) {
+  echo "<script>Swal.fire({title: 'Product Deleted Successfully!', icon: 'info', draggable: true})</script>";
+  unset($_SESSION['DeleteCart']);
+}
+?>
+
+</body>
+</html>
 
 <?php } ?>

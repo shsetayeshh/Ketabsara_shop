@@ -3,6 +3,7 @@ require_once'../../server.php';
 if(isset($_SESSION['Adminlogin'])){
   $selectProduct=mysqli_query($connection,"SELECT  `ProductID`,`ProductTitle`,`PriceProduct` FROM `tblProducts` ORDER  by ProductTitle ASC");
   $selectUser=mysqli_query($connection," SELECT `Username` FROM `tblusers`");
+  $selectOrder=mysqli_query($connection," SELECT * FROM `tblcart` WHERE `PaymentStatus`='1'");
 ?>
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" data-bs-theme="auto">
@@ -128,6 +129,7 @@ if(isset($_SESSION['Adminlogin'])){
                 لیست محصولات
                 </a>
               </li>
+              <?php if(mysqli_num_rows($selectOrder)>=1){ ?>
               <li class="nav-item">
                 <a class="nav-link d-flex align-items-center gap-2" href="Orders.php">
                   <svg class="bi" aria-hidden="true">
@@ -136,6 +138,16 @@ if(isset($_SESSION['Adminlogin'])){
                   لیست سفارشات
                 </a>
               </li>
+             <?php } else{ ?>
+              <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2" href="#"  onclick="OrderIsNotAvailable()">
+                  <svg class="bi" aria-hidden="true">
+                    <use xlink:href="#cart"></use>
+                  </svg>
+                  لیست سفارشات
+                </a>
+              </li>
+            <?php } ?>
               <li class="nav-item">
                 <a class="nav-link d-flex align-items-center gap-2" href="Users.php">
                   <svg class="bi" aria-hidden="true">
@@ -190,9 +202,22 @@ if(isset($_SESSION['Adminlogin'])){
                 <td> <?php echo mysqli_num_rows($selectUser); ?> </td>
               </tr>
           </table>
+          <table style="text-align: center;" class="table table-hover">
+            <tr class="table-dark">
+              <td>Order Count </td>
+            </tr>
+              <tr>
+                <td> <?php echo mysqli_num_rows($selectOrder); ?> </td>
+              </tr>
+          </table>
       </main>
     </div>
   </div>
+  <script>
+    function OrderIsNotAvailable(){
+      swal("There Is No Order In Your List","","info");
+    }
+  </script>
   <script src="../../JS/bootstrap.bundle.min.js" class="astro-vvvwv3sm"></script>
   <script src="js/dashboard.js" class="astro-vvvwv3sm"></script>
   <script src="../../JS/color-modes.js"></script>

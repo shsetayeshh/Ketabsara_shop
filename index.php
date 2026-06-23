@@ -1,544 +1,1554 @@
 <?php
+
 require_once 'server.php';
-$select = mysqli_query($connection, "SELECT  * FROM `tblProducts` ORDER BY RAND() LIMIT 6");
+if (isset($_SESSION['login'])) {
+$UserID=$_SESSION['login'];
+$selectCart = mysqli_query($connection, "SELECT  * FROM `tblCart` WHERE `UserID`='$UserID' ");
+$selectUser=mysqli_query($connection, "SELECT  `Username` FROM `tblusers` WHERE `UserID`='$UserID' ");
+$resultUser=mysqli_fetch_assoc($selectUser);
+ 
+}
+$select = mysqli_query($connection, "SELECT  * FROM `tblProducts` ORDER BY RAND() LIMIT 5");
+$selectCategory = mysqli_query($connection, "SELECT  `Name` FROM `tblCategory` ");
+$resultCategory = mysqli_fetch_assoc($selectCategory);
+
 ?>
-<!doctype html>
-<html lang="en" data-bs-theme="auto">
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
 
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="" />
-  <meta name="author" content="Mark Otto, Jacob Thornton, and Bootstrap contributors" />
-  <meta name="generator" content="Astro v5.13.2" />
-  <title style="text-align: center;"> کتابسرا </title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کتابسرا</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
+        :root {
+            --cream: #F5F0E8;
+            --cream-dark: #EDE5D4;
+            --ink: #1A1410;
+            --ink-soft: #3D3530;
+            --gold: #B8936A;
+            --gold-light: #D4AD87;
+            --gold-pale: #F0E4D0;
+            --rust: #8B4A2F;
+            --sage: #5A6B4E;
+            --muted: #7A6E65;
+            --border: rgba(184, 147, 106, 0.25);
+            --shadow: 0 8px 40px rgba(26, 20, 16, 0.12);
+        }
 
-  <link href="CSS/bootstrap.min.css" rel="stylesheet" />
-  <link href="css/style.css" rel="stylesheet" />
-  <link href="CSS/header.css" rel="stylesheet" />
-  <link href="CSS/navbars.css" rel="stylesheet" />
+        html {
+            scroll-behavior: smooth;
+        }
 
+        body {
+            font-family: 'Segoe UI', Tahoma, 'Vazirmatn', sans-serif;
+            background: var(--cream);
+            color: var(--ink);
+            min-height: 100vh;
+            direction: rtl;
+        }
 
-  <style>
-    .bd-placeholder-img {
-      font-size: 1.125rem;
-      text-anchor: middle;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      user-select: none;
+        /* ── HEADER ── */
+        header {
+            background: var(--ink);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(184, 147, 106, 0.3);
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .logo-mark {
+            width: 36px;
+            height: 36px;
+            background: var(--gold);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-sub {
+            font-size: 11px;
+            color: var(--gold);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: block;
+            line-height: 1;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 480px;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(184, 147, 106, 0.3);
+            border-radius: 8px;
+            padding: 9px 44px 9px 16px;
+            color: #fff;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .search-bar input::placeholder {
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        .search-bar input:focus {
+            border-color: var(--gold);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gold);
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 8px 12px;
+            color: rgba(255, 255, 255, 0.65);
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 11px;
+            transition: background 0.2s, color 0.2s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.07);
+            color: #fff;
+        }
+
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.7;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: 6px;
+            left: 10px;
+            background: var(--gold);
+            color: var(--ink);
+            font-size: 10px;
+            font-weight: 700;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ── HERO ── */
+        .hero {
+            background: var(--ink);
+            padding: 72px 2rem 80px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(-45deg,
+                    transparent,
+                    transparent 60px,
+                    rgba(184, 147, 106, 0.03) 60px,
+                    rgba(184, 147, 106, 0.03) 61px);
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(184, 147, 106, 0.15);
+            border: 1px solid rgba(184, 147, 106, 0.35);
+            color: var(--gold-light);
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding: 6px 20px;
+            border-radius: 100px;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(36px, 5vw, 64px);
+            color: #fff;
+            line-height: 1.15;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .hero h1 span {
+            color: var(--gold);
+        }
+
+        .hero p {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 17px;
+            max-width: 500px;
+            margin: 0 auto 36px;
+            line-height: 1.7;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: var(--gold);
+            color: var(--ink);
+            border: none;
+            padding: 13px 32px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            font-family: inherit;
+        }
+
+        .btn-primary:hover {
+            background: var(--gold-light);
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 13px 28px;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-ghost:hover {
+            border-color: rgba(255, 255, 255, 0.5);
+            color: #fff;
+        }
+
+        /* ── STATS BAR ── */
+        .stats-bar {
+            background: var(--gold-pale);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 2rem;
+        }
+
+        .stats-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 0 1rem;
+            border-left: 1px solid var(--border);
+        }
+
+        .stat-item:last-child {
+            border-left: none;
+        }
+
+        .stat-num {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--rust);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* ── CATEGORIES ── */
+        .section {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 3px;
+            background: var(--gold);
+            margin-top: 6px;
+            border-radius: 2px;
+        }
+
+        .see-all {
+            font-size: 13px;
+            color: var(--gold);
+            text-decoration: none;
+            cursor: pointer;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        .see-all:hover {
+            border-color: var(--gold);
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .cat-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .cat-card:hover {
+            border-color: var(--gold);
+            box-shadow: 0 4px 20px rgba(184, 147, 106, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .cat-icon {
+            font-size: 28px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .cat-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink-soft);
+        }
+
+        .cat-count {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        /* ── FILTER BAR ── */
+        .filter-bar {
+            background: #fff;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 2rem;
+            position: sticky;
+            top: 68px;
+            z-index: 50;
+        }
+
+        .filter-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-label {
+            font-size: 13px;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .filter-chip {
+            background: var(--cream);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            padding: 6px 16px;
+            font-size: 13px;
+            color: var(--ink-soft);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+
+        .filter-chip:hover,
+        .filter-chip.active {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: #fff;
+        }
+
+        .filter-chip.active {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .sort-select {
+            margin-right: auto;
+            background: var(--cream);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 14px;
+            font-size: 13px;
+            color: var(--ink-soft);
+            cursor: pointer;
+            outline: none;
+            font-family: inherit;
+        }
+
+        /* ── BOOKS GRID ── */
+        .books-section {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem 4rem;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 24px;
+        }
+
+        .book-card {
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: box-shadow 0.25s, transform 0.25s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .book-card:hover {
+            box-shadow: var(--shadow);
+            transform: translateY(-4px);
+        }
+
+        .book-card:hover .book-actions {
+            opacity: 1;
+        }
+
+        .book-cover-wrap {
+            background: var(--cream-dark);
+            height: 260px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .book-cover-wrap img {
+            height: 220px;
+            max-width: 90%;
+            object-fit: contain;
+            filter: drop-shadow(4px 6px 16px rgba(26, 20, 16, 0.25));
+            transition: transform 0.3s;
+        }
+
+        .book-card:hover .book-cover-wrap img {
+            transform: scale(1.04) rotate(-1deg);
+        }
+
+        .book-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--rust);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 100px;
+        }
+
+        .book-badge.new {
+            background: var(--sage);
+        }
+
+        .book-badge.sale {
+            background: var(--rust);
+        }
+
+        .book-actions {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .action-btn {
+            background: var(--ink);
+            color: #fff;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--gold);
+            color: var(--ink);
+        }
+
+        .action-btn.primary {
+            background: var(--gold);
+            color: var(--ink);
+            width: 46px;
+            height: 46px;
+            font-size: 18px;
+        }
+
+        .action-btn.primary:hover {
+            background: var(--gold-light);
+        }
+
+        .book-info {
+            padding: 16px;
+        }
+
+        .book-genre {
+            font-size: 11px;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .book-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.35;
+            margin-bottom: 4px;
+        }
+
+        .book-author {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        .book-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .book-price {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--rust);
+        }
+
+        .book-price-old {
+            font-size: 13px;
+            color: var(--muted);
+            text-decoration: line-through;
+            margin-right: 6px;
+        }
+
+        .book-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .stars {
+            color: #E5A617;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        /* ── FEATURED BANNER ── */
+        .featured-banner {
+            background: var(--ink);
+            margin: 0;
+            padding: 4rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .featured-banner::before {
+            content: '"';
+            position: absolute;
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'Playfair Display', serif;
+            font-size: 300px;
+            color: rgba(184, 147, 106, 0.06);
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        .featured-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .featured-text .tag {
+            display: inline-block;
+            background: rgba(184, 147, 106, 0.2);
+            color: var(--gold);
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 5px 14px;
+            border-radius: 100px;
+            margin-bottom: 20px;
+        }
+
+        .featured-text h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            color: #fff;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .featured-text h2 em {
+            font-style: italic;
+            color: var(--gold);
+        }
+
+        .featured-text p {
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 15px;
+            line-height: 1.75;
+            margin-bottom: 28px;
+        }
+
+        .featured-book {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .featured-book img {
+            height: 180px;
+            filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.5));
+        }
+
+        .featured-book-info .title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .featured-book-info .author {
+            font-size: 14px;
+            color: var(--gold);
+            margin: 4px 0 16px;
+        }
+
+        .featured-book-info .price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        /* ── NEWSLETTER ── */
+        .newsletter {
+            background: var(--gold-pale);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .newsletter h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .newsletter p {
+            color: var(--muted);
+            font-size: 15px;
+            margin-bottom: 24px;
+        }
+
+        .newsletter-form {
+            display: flex;
+            gap: 10px;
+            max-width: 440px;
+            margin: 0 auto;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            border: 1px solid var(--border);
+            background: #fff;
+            border-radius: 8px;
+            padding: 11px 16px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            color: var(--ink);
+            transition: border-color 0.2s;
+        }
+
+        .newsletter-form input:focus {
+            border-color: var(--gold);
+        }
+
+        .newsletter-form input::placeholder {
+            color: var(--muted);
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--ink-soft);
+            color: rgba(255, 255, 255, 0.6);
+            padding: 3rem 2rem 2rem;
+        }
+
+        .footer-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 2.5rem;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-brand .logo-text {
+            color: #fff;
+            font-size: 22px;
+        }
+
+        .footer-brand p {
+            font-size: 14px;
+            line-height: 1.7;
+            margin-top: 10px;
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        .footer-col h4 {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .footer-col a {
+            display: block;
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 14px;
+            margin-bottom: 8px;
+            text-decoration: none;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+
+        .footer-col a:hover {
+            color: var(--gold);
+        }
+
+        .footer-bottom {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .featured-inner {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-inner {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .footer-inner {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .books-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .header-inner {
+                gap: 1rem;
+            }
+
+            .search-bar {
+                max-width: 200px;
+            }
+        }
+        /* ── FEATURED BANNER ── */
+.featured-banner {
+    background: var(--ink);
+    margin: 0;
+    padding: 4rem 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.featured-banner::before {
+    content: '"';
+    position: absolute;
+    right: 5%;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Playfair Display', serif;
+    font-size: 300px;
+    color: rgba(184, 147, 106, 0.06);
+    line-height: 1;
+    pointer-events: none;
+}
+
+.featured-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+}
+
+.featured-text .tag {
+    display: inline-block;
+    background: rgba(184, 147, 106, 0.2);
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+}
+
+.featured-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.featured-text h2 em {
+    font-style: italic;
+    color: var(--gold);
+}
+
+.featured-text p {
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 15px;
+    line-height: 1.75;
+    margin-bottom: 28px;
+}
+
+/* ===== استایل جدید برای بخش کتاب ویژه ===== */
+.featured-book {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(184, 147, 106, 0.2);
+    border-radius: 20px;
+    padding: 2rem 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    backdrop-filter: blur(10px);
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.featured-book::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 70% 30%, rgba(184, 147, 106, 0.05), transparent 70%);
+    pointer-events: none;
+}
+
+.featured-book:hover {
+    border-color: rgba(184, 147, 106, 0.5);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+/* آیکون کتاب */
+.featured-book-icon {
+    font-size: 100px;
+    filter: drop-shadow(0 16px 40px rgba(0, 0, 0, 0.5));
+    flex-shrink: 0;
+    line-height: 1;
+    animation: floatBook 3s ease-in-out infinite;
+}
+
+@keyframes floatBook {
+    0%, 100% {
+        transform: translateY(0px);
     }
-
-    @media (min-width: 768px) {
-      .bd-placeholder-img-lg {
-        font-size: 3.5rem;
-      }
+    50% {
+        transform: translateY(-10px);
     }
+}
 
-    .b-example-divider {
-      width: 100%;
-      height: 3rem;
-      background-color: #0000001a;
-      border: solid rgba(0, 0, 0, 0.15);
-      border-width: 1px 0;
-      box-shadow: inset 0 0.5em 1.5em #0000001a, inset 0 0.125em 0.5em #00000026;
+/* اطلاعات کتاب */
+.featured-book-info {
+    flex: 1;
+    text-align: right;
+}
+
+.featured-book-info .book-badge-featured {
+    display: inline-block;
+    background: rgba(184, 147, 106, 0.2);
+    color: var(--gold);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 4px 14px;
+    border-radius: 100px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(184, 147, 106, 0.3);
+}
+
+.featured-book-info .title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.3;
+    margin-bottom: 6px;
+    font-family: 'Playfair Display', serif;
+}
+
+.featured-book-info .author {
+    font-size: 16px;
+    color: var(--gold-light);
+    margin-bottom: 16px;
+    font-weight: 400;
+}
+
+.featured-book-info .price-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.featured-book-info .price {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    background: rgba(184, 147, 106, 0.15);
+    padding: 4px 20px;
+    border-radius: 8px;
+    border: 1px solid rgba(184, 147, 106, 0.3);
+}
+
+.featured-book-info .price-old {
+    font-size: 18px;
+    color: rgba(255, 255, 255, 0.35);
+    text-decoration: line-through;
+}
+
+.featured-book-info .discount {
+    background: var(--rust);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 100px;
+}
+
+.featured-book-info .book-rating {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.featured-book-info .stars {
+    color: #E5A617;
+    font-size: 16px;
+    letter-spacing: 2px;
+}
+
+.featured-book-info .rating-text {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 13px;
+}
+
+.featured-book-info .btn-buy {
+    margin-top: 18px;
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    padding: 12px 32px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.featured-book-info .btn-buy:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(184, 147, 106, 0.3);
+}
+
+/* ===== ریسپانسیو ===== */
+@media (max-width: 992px) {
+    .featured-book {
+        padding: 1.5rem;
+        gap: 1.5rem;
     }
-
-    .b-example-vr {
-      flex-shrink: 0;
-      width: 1.5rem;
-      height: 100vh;
+    
+    .featured-book-info .title {
+        font-size: 26px;
     }
-
-    .bi {
-      vertical-align: -0.125em;
-      fill: currentColor;
+    
+    .featured-book-info .price {
+        font-size: 24px;
     }
-
-    .nav-scroller {
-      position: relative;
-      z-index: 2;
-      height: 2.75rem;
-      overflow-y: hidden;
+    
+    .featured-book-icon {
+        font-size: 70px;
     }
+}
 
-    .nav-scroller .nav {
-      display: flex;
-      flex-wrap: nowrap;
-      padding-bottom: 1rem;
-      margin-top: -1px;
-      overflow-x: auto;
-      text-align: center;
-      white-space: nowrap;
-      -webkit-overflow-scrolling: touch;
+@media (max-width: 768px) {
+    .featured-inner {
+        grid-template-columns: 1fr;
+        gap: 2rem;
     }
-
-    .btn-bd-primary {
-      --bd-violet-bg: #712cf9;
-      --bd-violet-rgb: 112.520718, 44.062154, 249.437846;
-      --bs-btn-font-weight: 600;
-      --bs-btn-color: var(--bs-white);
-      --bs-btn-bg: var(--bd-violet-bg);
-      --bs-btn-border-color: var(--bd-violet-bg);
-      --bs-btn-hover-color: var(--bs-white);
-      --bs-btn-hover-bg: #6528e0;
-      --bs-btn-hover-border-color: #6528e0;
-      --bs-btn-focus-shadow-rgb: var(--bd-violet-rgb);
-      --bs-btn-active-color: var(--bs-btn-hover-color);
-      --bs-btn-active-bg: #5a23c8;
-      --bs-btn-active-border-color: #5a23c8;
+    
+    .featured-book {
+        flex-direction: column;
+        text-align: center;
+        padding: 1.5rem;
     }
-
-    .bd-mode-toggle {
-      z-index: 1500;
+    
+    .featured-book-info {
+        text-align: center;
     }
-
-    .bd-mode-toggle .bi {
-      width: 1em;
-      height: 1em;
+    
+    .featured-book-info .price-wrapper {
+        justify-content: center;
     }
-
-    .bd-mode-toggle .dropdown-menu .active .bi {
-      display: block !important;
+    
+    .featured-book-info .book-rating {
+        justify-content: center;
     }
-
-    /* ... استایل‌های قبلی باقی میمونه ... */
-
-    /* ===== اضافه کن به آخر استایل ===== */
-    body {
-      background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%) !important;
+    
+    .featured-book-icon {
+        font-size: 60px;
     }
-
-    .text-bg-dark {
-      background: #0a1628 !important;
-      border-bottom: 3px solid #26d0ce !important;
+    
+    .featured-book-info .title {
+        font-size: 22px;
     }
-
-    .nav-link {
-      color: #e0f7fa !important;
+    
+    .featured-book-info .price {
+        font-size: 20px;
     }
-
-    .nav-link:hover {
-      color: #26d0ce !important;
-    }
-
-    .dropdown-menu {
-      background: #0a1628 !important;
-      border: 1px solid #26d0ce !important;
-    }
-
-    .dropdown-item:hover {
-      background: #26d0ce !important;
-      color: #0a1628 !important;
-    }
-
-    .card {
-      background: rgba(255, 255, 255, 0.95) !important;
-      border-radius: 20px !important;
-    }
-
-    .form-control {
-      border: 2px solid #26d0ce !important;
-      border-radius: 50px !important;
-    }
-
-    .btn-outline-primary {
-      border: 2px solid #1a2980 !important;
-      color: #1a2980 !important;
-    }
-
-    .btn-outline-primary:hover {
-      background: linear-gradient(45deg, #1a2980, #26d0ce) !important;
-      color: white !important;
-    }
-
-    /* ... استایل‌های قبلی که داری ... */
-
-    /* ===== استایل جدید برای نوار بالا (navbar) ===== */
-
-    /* نوار اصلی بالایی */
-    .text-bg-dark {
-      background: #0a1628 !important;
-      border-bottom: 3px solid #26d0ce !important;
-      box-shadow: 0 4px 15px rgba(172, 87, 87, 0.3) !important;
-    }
-
-    /* همه دیوهای داخل هدر */
-    header div[class*="text-bg-dark"],
-    header div[class*="bg-dark"],
-    .px-3.py-2.text-bg-dark,
-    .px-3.py-2.border-bottom {
-      background: #1a427fff !important;
-    }
-
-    /* رنگ لینک‌های داخل نوار */
-    .nav-link {
-      color: #e0f7fa !important;
-      transition: all 0.3s ease !important;
-    }
-
-    .nav-link:hover {
-      color: #26d0ce !important;
-      transform: translateY(-2px) !important;
-    }
-
-    /* دکمه منوی همبرگری (اگه داری) */
-    .navbar-toggler {
-      background-color: #26d0ce !important;
-    }
-
-    /* استایل منوی کشویی */
-    .dropdown-menu {
-      background: #0a1628 !important;
-      border: 1px solid #26d0ce !important;
-      border-radius: 15px !important;
-    }
-
-    .dropdown-item {
-      color: #e0f7fa !important;
-    }
-
-    .dropdown-item:hover {
-      background: #26d0ce !important;
-      color: #0a1628 !important;
-    }
-
-    /* ... استایل‌های قبلی ... */
-
-    /* ===== استایل جدید برای کارت‌های آلبوم ===== */
-
-    /* کارت‌ها با افکت شیشه‌ای (glassmorphism) */
-    /* کارت‌های شفاف با افکت شیشه‌ای */
-    .card {
-      background: rgba(255, 255, 255, 0.85) !important;
-      backdrop-filter: blur(8px) !important;
-      border: 1px solid rgba(255, 255, 255, 0.3) !important;
-    }
-
-    .card:hover {
-      transform: translateY(-10px) !important;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2) !important;
-    }
-
-    /* عکس داخل کارت */
-    .card img {
-      height: 280px !important;
-      object-fit: cover !important;
-      transition: transform 0.5s ease !important;
-    }
-
-    .card:hover img {
-      transform: scale(1.05) !important;
-    }
-
-    /* متن توضیحات کارت */
-    .card-text {
-      color: #2c3e50 !important;
-      line-height: 1.7 !important;
-      font-size: 14px !important;
-      display: -webkit-box !important;
-      -webkit-line-clamp: 4 !important;
-      -webkit-box-orient: vertical !important;
-      overflow: hidden !important;
-    }
-
-    /* قیمت محصول */
-    .text-body-secondary {
-      color: #1a2980 !important;
-      font-weight: 700 !important;
-      font-size: 18px !important;
-      background: linear-gradient(135deg, #1a2980, #26d0ce) !important;
-      background-clip: text !important;
-      -webkit-background-clip: text !important;
-      -webkit-text-fill-color: transparent !important;
-    }
-
-    /* دکمه سبد خرید داخل کارت */
-    .btn-group .btn {
-      border-radius: 50px !important;
-      padding: 8px 20px !important;
-      font-weight: 600 !important;
-      transition: all 0.3s ease !important;
-    }
-
-    .btn-outline-primary {
-      border: 2px solid #1a2980 !important;
-      color: #1a2980 !important;
-      background: white !important;
-    }
-
-    .btn-outline-primary:hover {
-      background: linear-gradient(45deg, #1a2980, #26d0ce) !important;
-      border-color: transparent !important;
-      color: white !important;
-      transform: scale(1.05) !important;
-    }
-
-    .btn-outline-secondary {
-      border: 2px solid #26d0ce !important;
-      color: #1a2980 !important;
-      background: white !important;
-    }
-
-    .btn-outline-secondary:hover {
-      background: #26d0ce !important;
-      border-color: transparent !important;
-      color: #0a1628 !important;
-      transform: scale(1.05) !important;
-    }
-
-    /* عنوان "پرفروش ترین ها" */
-    .album h2,
-    .container>h2,
-    .container>div:first-child h2 {
-      color: #0a1628 !important;
-      font-size: 28px !important;
-      font-weight: 700 !important;
-      text-align: center !important;
-      margin-bottom: 30px !important;
-      position: relative !important;
-      display: inline-block !important;
-      width: auto !important;
-    }
-
-    .container>div:first-child {
-      text-align: center !important;
-    }
-
-    /* خط تزیینی زیر عنوان */
-    .container>div:first-child h2::after {
-      content: '' !important;
-      position: absolute !important;
-      bottom: -10px !important;
-      left: 50% !important;
-      transform: translateX(-50%) !important;
-      width: 60px !important;
-      height: 3px !important;
-      background: linear-gradient(90deg, #1a2980, #26d0ce) !important;
-      border-radius: 3px !important;
-    }
-
-    /* ردیف کارت‌ها */
-    .row {
-      margin-top: 20px !important;
-    }
-
-    /* انیمیشن ورود کارت‌ها */
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(30px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .col {
-      animation: fadeInUp 0.5s ease forwards !important;
-      opacity: 0;
-    }
-
-    .col:nth-child(1) {
-      animation-delay: 0.1s;
-    }
-
-    .col:nth-child(2) {
-      animation-delay: 0.2s;
-    }
-
-    .col:nth-child(3) {
-      animation-delay: 0.3s;
-    }
-
-    .col:nth-child(4) {
-      animation-delay: 0.4s;
-    }
-
-    .col:nth-child(5) {
-      animation-delay: 0.5s;
-    }
-
-    .col:nth-child(6) {
-      animation-delay: 0.6s;
-    }
-
-    /* ریسپانسیو برای موبایل */
-    @media (max-width: 768px) {
-      .card img {
-        height: 200px !important;
-      }
-
-      .card-text {
-        font-size: 12px !important;
-        -webkit-line-clamp: 3 !important;
-      }
-
-      .btn-group .btn {
-        padding: 5px 12px !important;
-        font-size: 12px !important;
-      }
-
-      .text-body-secondary {
-        font-size: 14px !important;
-      }
-    }
-  </style>
+}
+</style>
 </head>
 
 <body>
-  <header>
-    <div class="px-3 py-2 text-bg-dark border-bottom">
-      <div class="container">
-        <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start">
-          <a href="/" class="d-flex align-items-center my-2 my-lg-0 me-lg-auto text-white text-decoration-none"></a>
-          <ul class="nav col-12 col-lg-auto my-2 justify-content-center my-md-0 text-small">
-            <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle text-white" href="#" data-bs-toggle="dropdown" aria-expanded="false">
-                <svg class="bi d-block mx-auto mb-1" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
-                  <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z" />
-                </svg>
-                دسته‌بندی
-              </a>
-              <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="category/foreign.php">رمان خارجی</a></li>
-                <li><a class="dropdown-item" href="category/Persian.php">رمان ایرانی</a></li>
-                <li><a class="dropdown-item" href="category/Psychology.php">کتاب روانشناسی</a></li>
-                <li><a class="dropdown-item" href="category/Teenager.php"> کتاب نوجوان</a></li>
-                <li>
-                  <hr class="dropdown-divider">
-                </li>
-                <li><a class="dropdown-item" href="category/all.php">همه کتاب‌ها</a></li>
-              </ul>
-            </li>
-            <li>
-              <?php if (isset($_SESSION['Adminlogin'])) { ?>
-                <a href="PHP/Admin/AdminPanel.php" class="nav-link text-secondary">
-                <?php } else { ?>
-                  <a href="PHP/Admin/Login.php" class="nav-link text-secondary">
-                  <?php } ?>
-                  <svg class="bi d-block mx-auto mb-1" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
-                    <path d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4M3.732 5.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707M2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10m9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5m.754-4.246a.39.39 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.39.39 0 0 0-.029-.518z" />
-                    <path fill-rule="evenodd" d="M0 10a8 8 0 1 1 15.547 2.661c-.442 1.253-1.845 1.602-2.932 1.25C11.309 13.488 9.475 13 8 13c-1.474 0-3.31.488-4.615.911-1.087.352-2.49.003-2.932-1.25A8 8 0 0 1 0 10m8-7a7 7 0 0 0-6.603 9.329c.203.575.923.876 1.68.63C4.397 12.533 6.358 12 8 12s3.604.532 4.923.96c.757.245 1.477-.056 1.68-.631A7 7 0 0 0 8 3" />
-                  </svg>
-                  پنل مدیریت
-                  </a>
-            </li>
-            <li>
-              <?php if(isset($_SESSION['login'])){ ?>
-              <a href="Cart.php" class="nav-link text-white">
-                <svg class="bi d-block mx-auto mb-1" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
-                  <path d="M0 2.5A.5.5 0 0 1 .5 2H2a.5.5 0 0 1 .485.379L2.89 4H14.5a.5.5 0 0 1 .485.621l-1.5 6A.5.5 0 0 1 13 11H4a.5.5 0 0 1-.485-.379L1.61 3H.5a.5.5 0 0 1-.5-.5M3.14 5l1.25 5h8.22l1.25-5zM5 13a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0m9-1a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0" />
-                </svg>
-                سبد خرید
-              </a>
-            </li>
-            <?php } ?>
-            <?php if (isset($_SESSION['login'])) { ?>
-              <li>
-                <a href="PHP/User/UserPanel.php" class="nav-link text-white">
-                  <svg class="bi d-block mx-auto mb-1" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
-                    <path d="M8 2a.5.5 0 0 1 .5.5V4a.5.5 0 0 1-1 0V2.5A.5.5 0 0 1 8 2M3.732 3.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707M2 8a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 8m9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5m.754-4.246a.39.39 0 0 0-.527-.02L7.547 7.31A.91.91 0 1 0 8.85 8.569l3.434-4.297a.39.39 0 0 0-.029-.518z" />
-                    <path fill-rule="evenodd" d="M6.664 15.889A8 8 0 1 1 9.336.11a8 8 0 0 1-2.672 15.78zm-4.665-4.283A11.95 11.95 0 0 1 8 10c2.186 0 4.236.585 6.001 1.606a7 7 0 1 0-12.002 0" />
-                  </svg>
-                  پنل کاربری
-                </a>
-              </li>
-            <?php } ?>
-            <li>
-              <a href="PHP/User/Login.php" class="nav-link text-white">
-                <svg class="bi d-block mx-auto mb-1" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
-                  <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
-                  <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
-                </svg>
-                ورود/ثبت نام
-              </a>
-            </li>
-            <li>
-              <a href="" class="nav-link text-white">
-                <svg class="bi d-block mx-auto mb-1" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
-                  <path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L8 2.207l6.646 6.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293z" />
-                  <path d="m8 3.293 4.712 4.712A4.5 4.5 0 0 0 8.758 15H3.5A1.5 1.5 0 0 1 2 13.5V9.293z" />
-                  <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m1.679-4.493-1.335 2.226a.75.75 0 0 1-1.174.144l-.774-.773a.5.5 0 0 1 .708-.707l.547.547 1.17-1.951a.5.5 0 1 1 .858.514" />
-                </svg>
-                خانه
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </div>
-    <div class="px-3 py-2 border-bottom mb-3">
-      <div class="container d-flex flex-wrap justify-content-center">
-        <form
-          class="col-12 col-lg-auto mb-2 mb-lg-0 me-lg-auto"
-          role="search">
-          <input type="search" class="form-control" placeholder="Search..." aria-label="Search" />
-        </form>
-      </div>
-    </div>
-  </header>
-  <div class="album py-5 bg-body-tertiary">
-    <p style="font-size: 50px; text-align:center;"> :پرفروش ترین ها در کتابسرا </p>
-    <div class="container">
-      <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
-        <?php while ($result = mysqli_fetch_assoc($select)) { ?>
-          <div class="col">
-            <div class="card shadow-sm">
-              <img src="Images/<?php echo $result['ProductImageName']; ?>" alt="بوف کور">
-              <div class="card-body">
-                <p class="card-text" style="direction: rtl;"> <?php echo $result['ProductInfo'];  ?> </p>
-              <?php if(isset($_SESSION['login'])){ ?>
-                <div class="d-flex justify-content-between align-items-center">
-                  <a href="AddToCart.php?ProductID=<?php echo $result['ProductID'] ; ?>">
-                    <div class="btn-group">
-                      <button type="button" class="btn btn-outline-primary">
-                        </svg>سبد خرید <svg width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
-                          <path d="M.5 1a.5.5 0 0 0 0 1h1.11l.401 1.607 1.498 7.985A.5.5 0 0 0 4 12h1a2 2 0 1 0 0 4 2 2 0 0 0 0-4h7a2 2 0 1 0 0 4 2 2 0 0 0 0-4h1a.5.5 0 0 0 .491-.408l1.5-8A.5.5 0 0 0 14.5 3H2.89l-.405-1.621A.5.5 0 0 0 2 1zM6 14a1 1 0 1 1-2 0 1 1 0 0 1 2 0m7 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0M9 5.5V7h1.5a.5.5 0 0 1 0 1H9v1.5a.5.5 0 0 1-1 0V8H6.5a.5.5 0 0 1 0-1H8V5.5a.5.5 0 0 1 1 0" />
-                        </svg>
-                      </button>
-                    </div>
-                  </a>
-              <?php }else{ ?>
-                <div class="d-flex justify-content-between align-items-center">
-                  <a href="#" onclick="carterror();">
-                    <div class="btn-group">
-                      <button type="button" class="btn btn-outline-primary">
-                        </svg>سبد خرید <svg width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
-                          <path d="M.5 1a.5.5 0 0 0 0 1h1.11l.401 1.607 1.498 7.985A.5.5 0 0 0 4 12h1a2 2 0 1 0 0 4 2 2 0 0 0 0-4h7a2 2 0 1 0 0 4 2 2 0 0 0 0-4h1a.5.5 0 0 0 .491-.408l1.5-8A.5.5 0 0 0 14.5 3H2.89l-.405-1.621A.5.5 0 0 0 2 1zM6 14a1 1 0 1 1-2 0 1 1 0 0 1 2 0m7 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0M9 5.5V7h1.5a.5.5 0 0 1 0 1H9v1.5a.5.5 0 0 1-1 0V8H6.5a.5.5 0 0 1 0-1H8V5.5a.5.5 0 0 1 1 0" />
-                        </svg>
-                      </button>
-                    </div>
-                  </a>
 
-            <?php  } ?>
-                  <small class="text-body-secondary"> <?php echo number_format($result['PriceProduct']); ?> </small>
+    <!-- HEADER -->
+    <header>
+        <div class="header-inner">
+            <a class="logo" href="#">
+                <div class="logo-mark">ک</div>
+                <div>
+                    <span class="logo-text">کتابسرا</span>
+                    <span class="logo-sub">بهترین کتاب‌ها برای شما</span>
                 </div>
-              </div>
+            </a>
+
+            <div class="search-bar">
+                <input type="text" placeholder="جستجو در کتاب‌ها، نویسندگان..." />
+                <span class="search-icon">🔍</span>
             </div>
-          </div>
-        <?php    } ?>
-        </main>
-         <script src="js/sweetalert2.all.min.js"></script>
-        <script>
-          function carterror(){
-           Swal.fire({title: 'Sorry, You Have To Login First!', icon: 'info', draggable: true});
-          }
-        </script>
-        <?php 
-        if(isset($_SESSION['AddToCart'])){
-          echo "<script>  Swal.fire({title: 'Product Added Successfuly!', icon: 'success', draggable: true})</script>";
-          unset($_SESSION['AddToCart']);
+
+            <nav>
+                <a class="nav-item" href="#">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                        <polyline points="9 22 9 12 15 12 15 22" />
+                    </svg>
+                    خانه
+                </a>
+                  <a class="nav-item" href="PHP/User/Login.php">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="3" y="5" width="18" height="14" rx="2" ry="2" />
+                        <path d="M12 10l4 4-4 4" />
+                        <line x1="8" y1="14" x2="16" y2="14" />
+                    </svg>
+                    ورود/ثبت نام
+                </a>
+                <?php if (isset($_SESSION['login'])) { ?>
+                    <a class="nav-item" href="Cart.php" style="position:relative">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="9" cy="21" r="1" />
+                            <circle cx="20" cy="21" r="1" />
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                        </svg>
+                        <span class="cart-badge"> <?php echo mysqli_num_rows($selectCart); ?> </span>
+                        سبد خرید
+                    </a>
+                <?php } else { ?>
+                    <a class="nav-item" href="#" onclick="panelerror()" style="position:relative">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="9" cy="21" r="1" />
+                            <circle cx="20" cy="21" r="1" />
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                        </svg>
+                        سبد خرید
+                    </a>
+                <?php }
+                if (isset($_SESSION['login'])) { ?>
+                    <a class="nav-item" href="PHP/User/UserPanel.php">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                       <?php echo $resultUser['Username']; ?>
+                    </a>
+                <?php } else { ?>
+                    <a class="nav-item" href="#" onclick="panelerror()">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                        پروفایل
+                    </a>
+
+                <?php }
+                if (isset($_SESSION['AdminLogin'])) { ?>
+                    <a class="nav-item" href="PHP/Admin/AdminPanel.php">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                        </svg>
+                        پنل مدیریت
+                    </a>
+                <?php } else { ?>
+                    <a class="nav-item" href="PHP/Admin/Login.php">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                        </svg>
+                        پنل مدیریت
+                    </a>
+                <?php } ?>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-badge">✦ بیش از ۱۲,۰۰۰ عنوان کتاب</div>
+        <h1>دنیای کتاب در<br><span>دستان شما</span></h1>
+        <p>از کلاسیک‌های ادبی تا بهترین‌های روز؛ هر کتابی که بخواهید، اینجاست.</p>
+        <div class="hero-actions">
+            <button class="btn-primary">🔍 جستجوی پیشرفته</button>
+            <button class="btn-ghost">مشاهده تازه‌ترین‌ها</button>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <div class="stats-bar">
+        <div class="stats-inner">
+            <div class="stat-item">
+                <div class="stat-num">۱۲,۴۰۰+</div>
+                <div class="stat-label">عنوان کتاب</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">۸۵۰+</div>
+                <div class="stat-label">ناشر معتبر</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">۴۸ ساعته</div>
+                <div class="stat-label">تحویل سریع</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">۲۴/۷</div>
+                <div class="stat-label">پشتیبانی آنلاین</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CATEGORIES -->
+
+    <div class="section">
+        <div class="section-header">
+            <h2 class="section-title">دسته‌بندی‌ها</h2>
+            <a   class="see-all">مشاهده همه ←</a>
+        </div>
+        <div class="categories-grid">
+            <a  href="category/Persian.php"  class="cat-card"><span class="cat-icon">📖</span>
+                <div class="cat-name">   رمان ایرانی </div>
+                <div class="cat-count"> 6 کتاب  </div>
+            </a>
+            <a  href="category/foreign.php"  class="cat-card"><span class="cat-icon">📖</span>
+                <div class="cat-name">    رمان خارجی </div>
+                <div class="cat-count">6 کتاب</div>
+            </a>
+            <a  href="category/Psychology.php"  class="cat-card"><span class="cat-icon">🌍</span>
+                <div class="cat-name">    رمان روانشناسی  </div>
+                <div class="cat-count">6 کتاب</div>
+            </a>
+            <a   href="category/Teenager.php"  class="cat-card"><span class="cat-icon">🧒</span>
+                <div class="cat-name">  رمان نوجوان </div>
+                <div class="cat-count">6 کتاب</div>
+            </a>
+            <a class="cat-card"><span class="cat-icon">🎭</span>
+                <div class="cat-name">فلسفه</div>
+                <div class="cat-count">۵۴۰ کتاب</div>
+            </a>
+            <a class="cat-card"><span class="cat-icon">🧒</span>
+                <div class="cat-name">کودک</div>
+                <div class="cat-count">۱,۱۲۰ کتاب</div>
+            </a>
+            <a class="cat-card"><span class="cat-icon">🎨</span>
+                <div class="cat-name">هنر</div>
+                <div class="cat-count">۴۳۰ کتاب</div>
+            </a>
+            <a class="cat-card"><span class="cat-icon">💻</span>
+                <div class="cat-name">تکنولوژی</div>
+                <div class="cat-count">۶۹۰ کتاب</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+        <div class="filter-inner">
+            <span class="filter-label">فیلتر:</span>
+            <button class="filter-chip active" onclick="setFilter(this)">همه</button>
+            <button class="filter-chip" onclick="setFilter(this)">پرفروش‌ترین</button>
+            <button class="filter-chip" onclick="setFilter(this)">تازه‌ترین</button>
+            <button class="filter-chip" onclick="setFilter(this)">پیشنهاد ویژه</button>
+            <button class="filter-chip" onclick="setFilter(this)">ادبیات کلاسیک</button>
+            <button class="filter-chip" onclick="setFilter(this)">ترجمه</button>
+            <select class="sort-select">
+                <option>مرتب‌سازی: پیش‌فرض</option>
+                <option>ارزان‌ترین</option>
+                <option>گران‌ترین</option>
+                <option>امتیاز بالاتر</option>
+                <option>جدیدترین</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- BOOKS GRID -->
+    <div class="books-section">
+        <div class="section-header">
+            <h2 class="section-title">کتاب‌های محبوب</h2>
+            <a href="Category/all.php" class="see-all">همه کتاب‌ها ←</a>
+        </div>
+        <div class="books-grid" id="booksGrid">
+            <?php while ($result = mysqli_fetch_assoc($select)) { ?>
+                <div class="book-card">
+                    <div class="book-cover-wrap" style="background:#E8E0D0">
+                        <span class="book-badge new">جدید</span>
+                        <img src="Images/<?php echo $result['ProductImageName']; ?>" alt="بوف کور" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22180%22><rect fill=%22%23c4a882%22 width=%22120%22 height=%22180%22 rx=%228%22/><text fill=%22%23fff%22 font-size=%2214%22 text-anchor=%22middle%22 x=%2260%22 y=%2295%22>بوف کور</text></svg>'">
+                        <div class="book-actions">
+                            <button class="action-btn" title="علاقه‌مندی">♡</button>
+                            <?php if(isset($_SESSION['login'])){ ?>
+                            <a href="AddToCart.php?ProductID=<?php echo $result['ProductID'] ;?>"><button class="action-btn primary" title="افزودن به سبد">🛒</button></a>
+                            <?php }else{ ?>
+                              <a onclick="panelerror()"> <button class="action-btn primary" title="افزودن به سبد">🛒</button></a> 
+                           <?php } ?>
+                            <button class="action-btn" title="پیش‌نمایش">👁</button>
+                        </div>
+                    </div>
+                    <div class="book-info">
+                        <div class="book-genre"> <?php echo $resultCategory['Name']; ?> </div>
+                        <div class="book-title"> <?php echo $result['ProductTitle']; ?> </div>
+
+                        <div class="book-footer">
+                            <div><span class="book-price"> <?php echo number_format($result['PriceProduct']); ?> </span></div>
+                            <div class="book-rating"><span class="stars">★★★★</span> ۴.۲</div>
+                        </div>
+                    </div>
+                </div>
+            <?php } ?>
+
+
+        </div>
+    </div>
+
+    <!-- FEATURED BANNER -->
+     <?php $select = mysqli_query($connection, "SELECT  * FROM `tblProducts` ORDER BY RAND() LIMIT 5"); 
+            $result=mysqli_fetch_assoc($select);?>
+    <section class="featured-banner">
+        <div class="featured-inner">
+            <div class="featured-text">
+                <div class="tag">✦ کتاب هفته</div>
+                <h2>پیشنهاد ویژه<br>سردبیر <em>این هفته</em></h2>
+                <p>هر هفته یک کتاب استثنایی انتخاب می‌کنیم که فکر و روحتان را متحول کند. این هفته کتابی است که نمی‌توانید زمینش بگذارید.</p>
+                <button class="btn-primary">مشاهده کتاب →</button>
+            </div>
+            <div class="featured-book">
+                <div style="font-size:120px;filter:drop-shadow(0 16px 40px rgba(0,0,0,0.5))">📚</div>
+                <div class="featured-book-info">
+                    <div class="title"><?php echo  $result['ProductTitle'] ; ?> </div>
+                   
+                    <div class="price"> <?php echo $result['PriceProduct']; ?>   </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <section class="newsletter">
+        <h3>📬 خبرنامه کتابسرا</h3>
+        <p>اول از همه از تخفیف‌ها، کتاب‌های جدید و رویدادها باخبر شوید</p>
+        <div class="newsletter-form">
+            <input type="email" placeholder="ایمیل شما..." />
+            <button class="btn-primary">عضویت</button>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <div class="logo-text">کتابسرا</div>
+                <p>بزرگ‌ترین فروشگاه آنلاین کتاب با بیش از ۱۲ هزار عنوان. ما باور داریم هر کتاب، دنیایی است منتظر کشف شدن.</p>
+            </div>
+            <div class="footer-col">
+                <h4>دسترسی سریع</h4>
+                <a href="#">صفحه اصلی</a>
+                <a>جستجوی پیشرفته</a>
+                <a>پرفروش‌ترین‌ها</a>
+                <a>تازه‌ترین‌ها</a>
+            </div>
+            <div class="footer-col">
+                <h4>خدمات مشتریان</h4>
+                <a>پیگیری سفارش</a>
+                <a>شرایط بازگشت</a>
+                <a>تماس با ما</a>
+                <a>سوالات متداول</a>
+            </div>
+            <div class="footer-col">
+                <h4>درباره ما</h4>
+                <a>داستان کتابسرا</a>
+                <a>همکاری با ناشران</a>
+                <a>فرصت‌های شغلی</a>
+                <a>وبلاگ</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© ۱۴۰۳ کتابسرا — تمامی حقوق محفوظ است</span>
+            <span>ساخته شده با ❤ برای کتاب‌دوستان ایران</span>
+        </div>
+    </footer>
+    <script src="js/sweetalert2.all.min.js"></script>
+    <script>
+        function panelerror() {
+            Swal.fire({
+                title: 'Sorry, You Have To Login First!',
+                icon: 'info',
+                draggable: true
+            });
         }
-        if(isset($_SESSION['NotAddToCart'])){
-           echo "<script>  Swal.fire({title: 'Product has been in your cart already!', icon: 'info', draggable: true})</script>";
-           unset($_SESSION['NotAddToCart']);
+    </script>
+    <script>
+        function setFilter(el) {
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
         }
-        ?>
-        <script src="JS/bootstrap.bundle.min.js" class="astro-vvvwv3sm"></script>
-        <script src="JS/color-modes.js"></script>
+    </script>
+    <!-- ===== اسکریپت‌ها ===== -->
+<script src="js/sweetalert2.all.min.js"></script>
+
+<script>
+    function panelerror() {
+        Swal.fire({
+            title: 'Sorry, You Have To Login First!',
+            icon: 'info',
+            draggable: true
+        });
+    }
+</script>
+
+<script>
+    function setFilter(el) {
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+    }
+</script>
+
+<!-- ===== اسکریپت منوی همبرگری ===== -->
+<script>
+    function toggleMenu() {
+        const hamburger = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const overlay = document.getElementById('mobileOverlay');
+        
+        hamburger.classList.toggle('active');
+        mobileMenu.classList.toggle('open');
+        overlay.classList.toggle('active');
+        
+        // قفل کردن اسکرول
+        document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+    }
+    
+    function closeMenu() {
+        const hamburger = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const overlay = document.getElementById('mobileOverlay');
+        
+        hamburger.classList.remove('active');
+        mobileMenu.classList.remove('open');
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    // بستن منو با دکمه ESC
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeMenu();
+        }
+    });
+</script>
+
+</body>
+</html>
 </body>
 
 </html>

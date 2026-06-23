@@ -15,9 +15,16 @@ if(isset($_SESSION['Adminlogin'])){
           if(mysqli_affected_rows($connection)){
             $_SESSION['DeleteUser']="";
           }
-          header('location:Users.php');
-          
-    }
+          header('location:Users.php');   
+    }elseif (isset($_GET['CartID']) && filter_var($_GET['CartID'], FILTER_VALIDATE_INT)) {
+          $CartID = $_GET['CartID'];
+          mysqli_query($connection,"DELETE From `tblcart` WHERE `UserID`='$CartID'");
+          if(mysqli_affected_rows($connection)){
+            $_SESSION['DeleteOrder']="";
+          }
+          header('location:Orders.php');
+          die();
+}
 }
 
 ?>

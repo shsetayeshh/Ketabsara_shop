@@ -1,7 +1,9 @@
 <?php
-require_once'../../server.php';
+require_once '../../server.php';
 if (isset($_SESSION['Adminlogin'])) {
   $select = mysqli_query($connection, "SELECT  `ProductID`,`ProductTitle`,`PriceProduct` FROM `tblProducts` ORDER  by ProductTitle ASC");
+  $selectOrder = mysqli_query($connection, "SELECT * FROM `tblcart` WHERE `PaymentStatus`='1' ");
+  if(mysqli_num_rows($select)>=1){
 ?>
   <!DOCTYPE html>
   <html lang="fa" dir="rtl" data-bs-theme="auto">
@@ -130,14 +132,25 @@ if (isset($_SESSION['Adminlogin'])) {
                     لیست محصولات
                   </a>
                 </li>
-                <li class="nav-item">
-                  <a class="nav-link d-flex align-items-center gap-2" href="Orders.php">
-                    <svg class="bi" aria-hidden="true">
-                      <use xlink:href="#cart"></use>
-                    </svg>
-                    لیست سفارشات
-                  </a>
-                </li>
+                <?php if(mysqli_num_rows($selectOrder)>= 1) { ?>
+                  <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center gap-2" href="Orders.php">
+                      <svg class="bi" aria-hidden="true">
+                        <use xlink:href="#cart"></use>
+                      </svg>
+                      لیست سفارشات
+                    </a>
+                  </li>
+                <?php } else { ?>
+                  <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center gap-2" href="#" onclick="OrderIsNotAvailable()">
+                      <svg class="bi" aria-hidden="true">
+                        <use xlink:href="#cart"></use>
+                      </svg>
+                      لیست سفارشات
+                    </a>
+                  </li>
+                <?php } ?>
                 <li class="nav-item">
                   <a class="nav-link d-flex align-items-center gap-2" href="Users.php">
                     <svg class="bi" aria-hidden="true">
@@ -184,8 +197,8 @@ if (isset($_SESSION['Adminlogin'])) {
                     </svg></a>
                 </td>
                 <td><a href="Delete.php?ProductID=<?php echo $result['ProductID']; ?>"> <svg style="color: red;" class="Delete" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
-                    <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5" />
-                  </svg> </a></td>
+                      <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5" />
+                    </svg> </a></td>
               </tr>
             <?php } ?>
           </table>
@@ -194,27 +207,33 @@ if (isset($_SESSION['Adminlogin'])) {
 
       </div>
     </div>
-    
-     <script src="../../JS/sweetalert2.all.min.js"></script>
-     <?php
-     if(isset($_SESSION['EditProduct'])){
+
+    <script src="../../JS/sweetalert2.all.min.js"></script>
+    <script>
+      function OrderIsNotAvailable(){
+        swal("There Is No Order In Your List", "", "info");
+      }
+    </script>
+    <?php
+    if (isset($_SESSION['EditProduct'])) {
       echo "<script> Swal.fire({title: '!UPDATE Successful', icon: 'success', draggable: true}) </script>";
       unset($_SESSION['EditProduct']);
-     }
-     if(isset($_SESSION['DeleteProduct'])){
+    }
+    if (isset($_SESSION['DeleteProduct'])) {
       echo "<script> Swal.fire({title: '!DELETED Successful', icon: 'success', draggable: true}) </script>";
       unset($_SESSION['DeleteProduct']);
-     }
+    }
     if (isset($_SESSION['AddProduct'])) {
       echo "<script> Swal.fire({title: 'ADD Successful!', icon: 'success', draggable: true}) </script>";
       unset($_SESSION['AddProduct']);
     }
-     ?>
+    ?>
     <script src="../../JS/bootstrap.bundle.min.js" class="astro-vvvwv3sm"></script>
     <script src="js/dashboard.js" class="astro-vvvwv3sm"></script>
     <script src="../../JS/color-modes.js"></script>
   </body>
 <?php
+  }
 } else {
   header('location:Login.php');
 }
